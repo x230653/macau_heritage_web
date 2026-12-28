@@ -1,7 +1,5 @@
 {
   "name": "macau-heritage-web",
   "compatibility_date": "2025-10-01",
-  "assets": {
-    "directory": "./web"
-  }
+  "pages_build_output_dir": "web"
 }
