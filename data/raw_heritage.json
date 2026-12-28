@@ -1,0 +1,145 @@
+{
+  "source_name": "澳門特別行政區政府旅遊局（MGTO）",
+  "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage",
+  "fetched_at": "2026-12-28T15:56:24+08:00",
+  "used_fallback": false,
+  "fallback_reason": null,
+  "count": 9,
+  "attractions": [
+    {
+      "id": "a-ma-temple",
+      "name": "媽閣廟",
+      "english_name": "A-Ma Temple",
+      "route_group": "south",
+      "summary": "媽閣廟是澳門現存廟宇中有實物可考的最古老的廟宇，也是澳門文物中原建築物保存至今時間最長的。該廟包括「神山第一」殿、正覺禪林、弘仁殿、觀音閣等建築物。早期稱娘媽廟、天妃廟或海覺寺；後定名「媽祖閣」，華人俗稱「媽閣廟」。 線上虛擬實景(VR)",
+      "highlights": [
+        "洋船石浮雕",
+        "弘仁殿與觀音閣",
+        "背山面海的古樹石階"
+      ],
+      "address": "澳門媽閣廟前地",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%AA%BD%E9%96%A3%E5%BB%9F",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/a-ma-temple"
+    },
+    {
+      "id": "mandarins-house",
+      "name": "鄭家大屋",
+      "english_name": "Mandarin's House",
+      "route_group": "south",
+      "summary": "鄭家大屋約建於1869年前，是中國近代著名思想家鄭觀應的故居，是一院落式大宅。建築雖主要以中國形制構建，但卻處處體現中西結合之特色，中式建築手法主要表現於屋頂、樑架結構、內院中多樣的窗戶，還有趟攏門等；而受西方或外國影響的則印證於一些室內天花的處理、門楣窗楣的式樣、檐口線，以及外牆之抹灰。 線上虛擬...",
+      "highlights": [
+        "余慶堂與積善堂",
+        "中西合璧蠔殼窗與灰塑",
+        "《盛世危言》歷史背景"
+      ],
+      "address": "澳門龍頭左巷10號",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E9%84%AD%E5%AE%B6%E5%A4%A7%E5%B1%8B",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/mandarins-house"
+    },
+    {
+      "id": "st-lawrences-church",
+      "name": "聖老楞佐堂",
+      "english_name": "St. Lawrence's Church",
+      "route_group": "south",
+      "summary": "創建於16世紀中葉，是澳門三大古教堂之一。目前的規模形成於1846年。華人稱之為「風順堂」，有祈求「風調雨順」之意。教堂所在的地區昔日是高尚住宅區，所以教堂建築也顯得美侖美奐，教堂外觀的特徵是在歐洲古典式的基礎上帶有巴洛克風格。",
+      "highlights": [
+        "雙鐘樓鵝黃立面",
+        "高台對稱石階與庭院",
+        "教堂內精緻彩色玻璃與木拱頂"
+      ],
+      "address": "澳門風順堂街",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E8%81%96%E8%80%81%E6%A5%9E%E4%BD%90%E5%A0%82",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/st-lawrences-church"
+    },
+    {
+      "id": "st-augustines-square",
+      "name": "崗頂前地",
+      "english_name": "St. Augustine's Square",
+      "route_group": "south",
+      "summary": "崗頂前地古稱磨盤山，該地段雖然不大，但自然環境清幽典雅，人文宗教景觀薈萃，著名的建築物有聖奧斯定教堂、崗頂劇院、聖若瑟修院、何東圖書館等，加上由碎石鋪成的波浪圖案路面，散發着濃郁的歐陸情調。 線上虛擬實景(VR)",
+      "highlights": [
+        "中國第一座西式劇院——崗頂劇院",
+        "薄荷綠外牆的何東圖書館",
+        "黑白葡式碎石廣場"
+      ],
+      "address": "澳門崗頂前地",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%B4%97%E9%A0%82%E5%89%8D%E5%9C%B0",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/st-augustines-square"
+    },
+    {
+      "id": "senado-square",
+      "name": "議事亭前地",
+      "english_name": "Senado Square",
+      "route_group": "central",
+      "summary": "本地居民又稱此地為「噴水池」。開埠至今議事亭前地一直是澳門的市中心，兩側建築建於19世紀末20世紀初。1993年，前地一帶鋪設黑白色碎石地面，並砌成波浪形圖案，襯托周圍顏色鮮艷的文物建築，互相輝映，使前地一帶顯出濃濃的南歐風情。 線上虛擬實景(VR)",
+      "highlights": [
+        "標誌性波浪形葡式碎石路",
+        "仁慈堂白色拱廊",
+        "市政署大樓青花瓷磚壁畫"
+      ],
+      "address": "澳門議事亭前地",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E8%AD%B0%E4%BA%8B%E4%BA%AD%E5%89%8D%E5%9C%B0",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/senado-square"
+    },
+    {
+      "id": "st-dominics-church",
+      "name": "玫瑰堂",
+      "english_name": "St. Dominic's Church",
+      "route_group": "central",
+      "summary": "由聖多明我會（道明會）創建於1587年，是該會在中國的第一所教堂。教堂初時用木板搭建，華人稱之為「板樟廟」。又因教堂供奉玫瑰聖母，故又稱「玫瑰堂」。整座教堂建築富麗堂皇，其巴洛克建築風格的祭壇更是典雅精緻。教堂旁的「聖物寶庫」收藏了三百多件澳門天主教珍貴文物。",
+      "highlights": [
+        "明亮鵝黃與墨綠百葉窗外牆",
+        "巴洛克式主祭壇",
+        "三層聖物寶庫珍藏宗教文物"
+      ],
+      "address": "澳門板樟堂前地",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E7%8E%AB%E7%91%B0%E5%A0%82",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/st-dominics-church"
+    },
+    {
+      "id": "ruins-of-st-pauls",
+      "name": "大三巴牌坊",
+      "english_name": "Ruins of St. Paul's",
+      "route_group": "central",
+      "summary": "大三巴牌坊是天主之母教堂（即聖保祿教堂）正面前壁的遺址。 聖保祿教堂附屬於聖保祿學院。該學院於1594 年成立，1762年結束，是遠東地區第一所西式大學。1835年一場大火燒毀了聖保祿學院及其附屬的教堂，僅剩下教堂的正面前壁、大部分地基以及教堂前的石階。自此，這便成為世界聞名的聖保祿教堂遺址。本地人...",
+      "highlights": [
+        "五層花崗岩浮雕與東方元素細節",
+        "68級花崗岩大石階",
+        "牌坊後方天主教藝術博物館與墓室"
+      ],
+      "address": "澳門耶穌會紀念廣場",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%A4%A7%E4%B8%89%E5%B7%B4%E7%89%8C%E5%9D%8A",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/ruins-of-st-pauls"
+    },
+    {
+      "id": "mount-fortress",
+      "name": "大炮台",
+      "english_name": "Mount Fortress",
+      "route_group": "heights",
+      "summary": "大炮台創建於1617年，至1626年建成，名為聖保祿炮台，澳門居民多稱為「大炮台」。炮台佔地約一萬平方米，呈不規則四邊形，是當時澳門防禦系統的核心，構成一個覆蓋東西海岸的寬大炮火防衛網。 線上虛擬實景(VR)",
+      "highlights": [
+        "古炮台俯瞰舊城與新葡京同框視角",
+        "城牆內嵌入的澳門博物館",
+        "昔日氣象台與古炮群"
+      ],
+      "address": "澳門博物館前地大炮台",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%A4%A7%E7%82%AE%E5%8F%B0",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/mount-fortress"
+    },
+    {
+      "id": "guia-fortress",
+      "name": "東望洋炮台",
+      "english_name": "Guia Fortress",
+      "route_group": "heights",
+      "summary": "東望洋炮台（修築於1622 年）位於澳門半島最高峰東望洋山之巔，俯瞰整個半島，炮台上建有一燈塔及小教堂。東望洋燈塔（建於1864年）是中國海岸第一座現代燈塔，其所在地面位置之座標值亦為澳門於世界地圖上之地理定位。 燈塔側的小教堂名為聖母雪地殿（建於1622年），教堂內的拱頂和牆身繪有彩色壁畫，其繪畫...",
+      "highlights": [
+        "中國海岸第一座現代燈塔",
+        "聖母雪地殿中西合璧濕壁畫",
+        "松山纜車登頂與360度全景視野"
+      ],
+      "address": "澳門松山東望洋炮台",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E6%9D%B1%E6%9C%9B%E6%B4%8B%E7%82%AE%E5%8F%B0",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/guia-fortress-including-guia-chapel-and-lighthouse"
+    }
+  ]
+}

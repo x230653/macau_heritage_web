@@ -1,0 +1,61 @@
+name: Auto-Update Macao Heritage Events & Podcast
+
+on:
+  schedule:
+    # Runs automatically every Monday at 04:00 Macao Time (UTC+8 = Sunday 20:00 UTC)
+    - cron: "0 20 * * 0"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Script mode (seed or llm)"
+        required: false
+        default: "seed"
+        type: choice
+        options:
+          - seed
+          - llm
+
+permissions:
+  contents: write
+
+jobs:
+  update-podcast:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run incremental heritage + events + TTS pipeline
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          MODE="${{ github.event.inputs.mode || 'seed' }}"
+          if [ "$MODE" = "llm" ] && [ -z "$GEMINI_API_KEY" ]; then
+            echo "GEMINI_API_KEY not set in secrets; falling back to seed mode."
+            MODE="seed"
+          fi
+          python pipeline/run_all.py --mode "$MODE"
+
+      - name: Commit & push updated static assets (triggers Cloudflare/Netlify/Vercel auto-deploy)
+        run: |
+          git config user.name "macao-podcast-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/ web/data/ web/audio/
+          if git diff --cached --quiet; then
+            echo "No changes detected; static site is already up to date."
+          else
+            git commit -m "chore(auto-update): refresh Macao events & changed podcast audio"
+            git push
+          fi

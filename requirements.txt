@@ -1,0 +1,6 @@
+edge-tts
+pydub
+requests
+beautifulsoup4
+python-dotenv
+google-genai

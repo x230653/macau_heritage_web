@@ -1,0 +1,16 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Environment secrets
+.env
+
+# Local generated demo videos & temporary recording assets
+output/
+data/video_assets/
+
+# OS / Editor
+.DS_Store
+Thumbs.db

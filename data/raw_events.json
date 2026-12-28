@@ -1,0 +1,89 @@
+{
+  "source_name": "澳門特別行政區政府旅遊局（MGTO）盛事月曆",
+  "source_url": "https://www.macaotourism.gov.mo/zh-hant/events/calendar",
+  "updated_at": "2026-12-28T15:56:25+08:00",
+  "used_fallback": false,
+  "fallback_reason": null,
+  "events": [
+    {
+      "id": "evt-live-1",
+      "title": "駿馬騰飛歡樂春節2026農曆新年花車匯演",
+      "date_text": "2月19及28日",
+      "venue": "澳門歷史城區及周邊",
+      "tag": "官方盛事",
+      "summary": "澳門旅遊局官方推介活動「駿馬騰飛歡樂春節2026農曆新年花車匯演」（2月19及28日），點擊查看最新場次與交通資訊。",
+      "audio_tip": "近期澳門還有官方人氣盛事「駿馬騰飛歡樂春節2026農曆新年花車匯演」，時間在2月19及28日，行程搭得上的話千萬別錯過！",
+      "related_episodes": [
+        "ep04",
+        "ep05"
+      ],
+      "url": "https://www.macaotourism.gov.mo/zh-hant/events/calendar/parade-for-the-celebration-of-chinese-new-year"
+    },
+    {
+      "id": "evt-live-2",
+      "title": "土地誕",
+      "date_text": "3月20日",
+      "venue": "澳門歷史城區及周邊",
+      "tag": "官方盛事",
+      "summary": "澳門旅遊局官方推介活動「土地誕」（3月20日），點擊查看最新場次與交通資訊。",
+      "audio_tip": "近期澳門還有官方人氣盛事「土地誕」，時間在3月20日，行程搭得上的話千萬別錯過！",
+      "related_episodes": [
+        "ep01",
+        "ep04"
+      ],
+      "url": "https://www.macaotourism.gov.mo/zh-hant/events/calendar/feast-of-the-god-tou-tei"
+    },
+    {
+      "id": "evt-live-3",
+      "title": "北帝誕",
+      "date_text": "4月19日",
+      "venue": "澳門歷史城區及周邊",
+      "tag": "官方盛事",
+      "summary": "澳門旅遊局官方推介活動「北帝誕」（4月19日），點擊查看最新場次與交通資訊。",
+      "audio_tip": "近期澳門還有官方人氣盛事「北帝誕」，時間在4月19日，行程搭得上的話千萬別錯過！",
+      "related_episodes": [
+        "ep06"
+      ],
+      "url": "https://www.macaotourism.gov.mo/zh-hant/events/calendar/feast-of-pak-tai"
+    },
+    {
+      "id": "evt-live-4",
+      "title": "5月 花地瑪聖像巡遊",
+      "date_text": "澳門旅遊局近期盛事",
+      "venue": "澳門歷史城區及周邊",
+      "tag": "官方盛事",
+      "summary": "澳門旅遊局官方推介活動「5月 花地瑪聖像巡遊」（澳門旅遊局近期盛事），點擊查看最新場次與交通資訊。",
+      "audio_tip": "近期澳門還有官方人氣盛事「5月 花地瑪聖像巡遊」，時間在澳門旅遊局近期盛事，行程搭得上的話千萬別錯過！",
+      "related_episodes": [
+        "ep04"
+      ],
+      "url": "https://www.macaotourism.gov.mo/zh-hant/events/calendar/procession-of-our-lady-of-fatima"
+    },
+    {
+      "id": "evt-live-5",
+      "title": "娘媽誕",
+      "date_text": "5月9日",
+      "venue": "澳門歷史城區及周邊",
+      "tag": "官方盛事",
+      "summary": "澳門旅遊局官方推介活動「娘媽誕」（5月9日），點擊查看最新場次與交通資訊。",
+      "audio_tip": "近期澳門還有官方人氣盛事「娘媽誕」，時間在5月9日，行程搭得上的話千萬別錯過！",
+      "related_episodes": [
+        "ep01"
+      ],
+      "url": "https://www.macaotourism.gov.mo/zh-hant/events/calendar/a-ma-festival"
+    },
+    {
+      "id": "evt-live-6",
+      "title": "醉龍節",
+      "date_text": "5月24日",
+      "venue": "澳門歷史城區及周邊",
+      "tag": "官方盛事",
+      "summary": "澳門旅遊局官方推介活動「醉龍節」（5月24日），點擊查看最新場次與交通資訊。",
+      "audio_tip": "近期澳門還有官方人氣盛事「醉龍節」，時間在5月24日，行程搭得上的話千萬別錯過！",
+      "related_episodes": [
+        "ep02"
+      ],
+      "url": "https://www.macaotourism.gov.mo/zh-hant/events/calendar/feast-of-the-drunken-dragon"
+    }
+  ]
+}
