@@ -1,957 +1,920 @@
-/**
- * 澳門世遺 AI 語音導覽 Podcast — Pure Static Vanilla ES6 Player (v2)
- * Features:
- * - Smart GPS Proximity Sorting (Haversine distance + walking estimate + Macao location simulator)
- * - 6 Geotagged Attraction Podcasts (Trivia, Gossip, Insider Tips, Live Events)
- * - Prime Commercial Ad / Partner Offer Slot (geo/zone-matched + manual rotate + promo copy)
- * - Auto-Updated Macao Live Events (./data/events.json)
- * - MediaSession lock-screen controls + local HTTP server Blob seek fallback
- */
+// Single-page static player. Only media time drives cues and points of interest.
+const $ = id => document.getElementById(id);
+const audio = $("audio-player");
+const slider = $("progress-slider");
+const reader = $("reader");
+const transcript = $("transcript");
+const app = $("app-main");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const session = navigator.mediaSession;
+const finite = Number.isFinite;
+const list = value => Array.isArray(value) ? value.filter(Boolean) : [];
+const clean = value => typeof value === "string" ? value.trim() : "";
+const label = (...values) => values.map(clean).find(Boolean) || "";
+const join = (...values) => values.map(clean).filter(Boolean).join(" · ");
+const pad = n => String(n).padStart(2, "0");
+const clock = s => finite(s) && s >= 0 ? pad(Math.floor(s / 60)) + ":" + pad(Math.floor(s % 60)) : "--:--";
+const clamp = (n, max) => Math.min(Math.max(n, 0), max);
+const rateOptions = [1, 1.25, 1.5];
+let catalog, episode, panel = null, events = [], ordered = [], rate = 1;
+let originPoint = null, nearest = false, geoRequest = 0;
+let points = [], activePoi = null, defaultStub = "", promoLabel = "";
+let cues = [], activeCue = -1, anchorIndex = 0;
+let seeking = null, blobUrl = "", blobRequest = null, generation = 0, scrubbing = null;
 
-const EPISODES_URL = "./data/episodes.json";
-const EVENTS_URL = "./data/events.json";
-const SPEED_OPTIONS = [1.0, 1.25, 1.5];
-const SKIP_SECONDS = 15;
-
-const state = {
-  catalog: null,
-  rawEpisodes: [],
-  orderedEpisodes: [],
-  eventsData: null,
-  activeEpisodeId: null,
-  sortMode: "route", // "route" | "nearest"
-  userLocation: null, // { lat, lng, label, isSimulated }
-  distanceByEpId: new Map(),
-  speedIndex: 0,
-  adRotationOffset: 0,
-  isSeeking: false,
-  blobUrlCache: new Map(),
-};
-
-const els = {
-  siteTitle: document.getElementById("site-title"),
-  siteSubtitle: document.getElementById("site-subtitle"),
-  siteLangBadge: document.getElementById("site-lang-badge"),
-  sourceLink: document.getElementById("source-link"),
-  statusPanel: document.getElementById("status-panel"),
-  appMain: document.getElementById("app-main"),
-
-  btnSortNearest: document.getElementById("btn-sort-nearest"),
-  btnSortRoute: document.getElementById("btn-sort-route"),
-  btnLocateMe: document.getElementById("btn-locate-me"),
-  geoStatusRow: document.getElementById("geo-status-row"),
-  geoStatusText: document.getElementById("geo-status-text"),
-  btnPlayNearest: document.getElementById("btn-play-nearest"),
-  simChips: document.getElementById("sim-chips"),
-
-  episodeStripHeading: document.getElementById("episode-strip-heading"),
-  episodeCountLabel: document.getElementById("episode-count-label"),
-  episodeSelector: document.getElementById("episode-selector"),
-
-  currentRouteTag: document.getElementById("current-route-tag"),
-  currentEpNumber: document.getElementById("current-ep-number"),
-  currentDistanceBadge: document.getElementById("current-distance-badge"),
-  currentEpLang: document.getElementById("current-ep-lang"),
-  currentTitle: document.getElementById("current-title"),
-  currentSummary: document.getElementById("current-summary"),
-  currentTopics: document.getElementById("current-topics"),
-
-  audio: document.getElementById("audio-player"),
-  slider: document.getElementById("progress-slider"),
-  timeCurrent: document.getElementById("time-current"),
-  timeDuration: document.getElementById("time-duration"),
-  audioNotice: document.getElementById("audio-notice"),
-
-  btnPlay: document.getElementById("btn-play"),
-  iconPlay: document.getElementById("icon-play"),
-  iconPause: document.getElementById("icon-pause"),
-  btnRewind: document.getElementById("btn-rewind"),
-  btnForward: document.getElementById("btn-forward"),
-  btnSpeed: document.getElementById("btn-speed"),
-  btnNextEp: document.getElementById("btn-next-ep"),
-
-  adSlotContainer: document.getElementById("ad-slot-container"),
-  btnRotateAd: document.getElementById("btn-rotate-ad"),
-
-  eventsUpdatedLabel: document.getElementById("events-updated-label"),
-  eventsList: document.getElementById("events-list"),
-  cardsList: document.getElementById("cards-list"),
-};
-
-function formatTime(seconds) {
-  if (!Number.isFinite(seconds) || seconds < 0) return "00:00";
-  const total = Math.floor(seconds);
-  const mins = Math.floor(total / 60);
-  const secs = total % 60;
-  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+function node(tag, className = "", value = "") {
+  const element = document.createElement(tag);
+  element.className = className;
+  element.textContent = clean(value);
+  return element;
 }
 
-/** Haversine distance in meters between two WGS84 coordinates */
-function haversineMeters(lat1, lng1, lat2, lng2) {
-  const R = 6371000;
-  const toRad = (deg) => (deg * Math.PI) / 180;
-  const dLat = toRad(lat2 - lat1);
-  const dLng = toRad(lng2 - lng1);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+function button(text, action, cls) {
+  const el = node("button", cls, text);
+  el.onclick = action;
+  return el;
 }
 
-function formatDistance(meters) {
-  if (!Number.isFinite(meters)) return "";
-  if (meters < 1000) {
-    return `${Math.max(10, Math.round(meters / 10) * 10)} m`;
-  }
-  return `${(meters / 1000).toFixed(1)} km`;
+function https(value) {
+  try {
+    const url = new URL(clean(value));
+    if (url.protocol === "https:" && !url.username && !url.password) return url;
+  } catch { /* Invalid optional link. */ }
+  return null;
 }
 
-function estimateWalkMinutes(meters) {
-  if (!Number.isFinite(meters)) return 0;
-  return Math.max(1, Math.round(meters / 75)); // ~4.5 km/h sightseeing stroll pace
+function link(parent, text, url, cls) {
+  if (!url) return;
+  const a = node("a", cls, text);
+  a.href = url.href;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  parent.append(a);
 }
 
-function getActiveEpisode() {
-  return state.orderedEpisodes.find((ep) => ep.id === state.activeEpisodeId) || state.orderedEpisodes[0] || null;
+function duration() {
+  if (finite(audio.duration) && audio.duration > 0) return audio.duration;
+  return finite(episode.duration_sec) && episode.duration_sec > 0 ? episode.duration_sec : 0;
 }
 
-function showStatusError(title, description, hintCommand = "") {
-  els.statusPanel.hidden = false;
-  els.statusPanel.classList.add("is-error");
-  els.appMain.hidden = true;
-  els.statusPanel.innerHTML = "";
-
-  const h = document.createElement("p");
-  h.className = "error-title";
-  h.textContent = title;
-  els.statusPanel.appendChild(h);
-
-  const p = document.createElement("p");
-  p.className = "error-desc";
-  p.textContent = description;
-  els.statusPanel.appendChild(p);
-
-  if (hintCommand) {
-    const code = document.createElement("code");
-    code.className = "error-code";
-    code.textContent = hintCommand;
-    els.statusPanel.appendChild(code);
-  }
+// Episode identity never depends on distance or current sort order.
+function distance(ep) {
+  const pos = ep.location;
+  if (!originPoint || !finite(pos?.lat) || !finite(pos?.lng)) return Infinity;
+  const rad = x => x * Math.PI / 180;
+  const h = Math.sin(rad(pos.lat - originPoint.lat) / 2) ** 2 +
+    Math.cos(rad(pos.lat)) * Math.cos(rad(originPoint.lat)) *
+    Math.sin(rad(pos.lng - originPoint.lng) / 2) ** 2;
+  return 12742000 * Math.asin(Math.sqrt(Math.min(1, h)));
 }
 
-function setAudioNotice(message) {
-  els.audioNotice.hidden = !message;
-  els.audioNotice.textContent = message || "";
+function walk(ep) {
+  const m = distance(ep);
+  if (Number.isInteger(ep.walking_minutes) && ep.walking_minutes > 0)
+    return "路線步行約 " + ep.walking_minutes + " 分鐘";
+  if (!finite(m) || m > 15000) return "";
+  return (originPoint.sim ? "模擬 · " : "") + "距此步行約 " + Math.max(1, Math.round(m / 75)) + " 分鐘";
 }
 
-function updatePlayButtonUI(isPlaying) {
-  els.iconPlay.hidden = isPlaying;
-  els.iconPause.hidden = !isPlaying;
-  els.btnPlay.setAttribute("aria-label", isPlaying ? "暫停" : "播放");
-  els.btnPlay.setAttribute("aria-pressed", String(isPlaying));
-}
-
-function updateSliderVisual(currentTime, duration) {
-  const safeDur = Number.isFinite(duration) && duration > 0 ? duration : 0;
-  const clamped = safeDur > 0 ? Math.min(Math.max(currentTime, 0), safeDur) : 0;
-  const pct = safeDur > 0 ? (clamped / safeDur) * 100 : 0;
-
-  els.slider.max = String(safeDur || 100);
-  els.slider.value = String(clamped);
-  els.slider.style.setProperty("--progress", `${pct.toFixed(2)}%`);
-  els.timeCurrent.textContent = formatTime(clamped);
-  els.timeDuration.textContent = formatTime(safeDur);
-}
-
-/* ==========================================================================
-   Smart Proximity Sorting & Location Simulator
-   ========================================================================== */
-
-function recalculateDistancesAndSort({ autoSelectNearest = false } = {}) {
-  state.distanceByEpId.clear();
-
-  if (state.userLocation) {
-    const { lat, lng } = state.userLocation;
-    state.rawEpisodes.forEach((ep) => {
-      if (ep.location && Number.isFinite(ep.location.lat) && Number.isFinite(ep.location.lng)) {
-        const d = haversineMeters(lat, lng, ep.location.lat, ep.location.lng);
-        state.distanceByEpId.set(ep.id, d);
-      }
-    });
-  }
-
-  if (state.sortMode === "nearest" && state.userLocation) {
-    state.orderedEpisodes = [...state.rawEpisodes].sort((a, b) => {
-      const da = state.distanceByEpId.get(a.id) ?? Infinity;
-      const db = state.distanceByEpId.get(b.id) ?? Infinity;
-      return da - db;
-    });
-  } else {
-    state.orderedEpisodes = [...state.rawEpisodes].sort(
-      (a, b) => (a.order ?? 99) - (b.order ?? 99)
-    );
-  }
-
-  updateSortUI();
-  renderEpisodeSelector();
-
-  if (autoSelectNearest && state.orderedEpisodes.length > 0) {
-    const nearest = state.orderedEpisodes[0];
-    if (nearest.id !== state.activeEpisodeId) {
-      selectEpisodeById(nearest.id, { autoplay: !els.audio.paused });
-      return;
+function showEpisodes() {
+  ordered = [...catalog.episodes];
+  if (nearest) ordered.sort((a, b) => distance(a) - distance(b));
+  $("count").textContent = "選集 · 共 " + ordered.length + " 集";
+  $("nearest").setAttribute("aria-pressed", nearest);
+  $("route").setAttribute("aria-pressed", !nearest);
+  $("play-nearest").hidden = !nearest || !finite(distance(ordered[0]));
+  $("walk").textContent = walk(episode);
+  $("episode-selector").replaceChildren(...ordered.map(ep => {
+    const item = button("", () => choose(ep), "episode");
+    const names = node("span", "", ep.zh);
+    if (ep.pt) {
+      const pt = node("span", "", ep.pt);
+      pt.lang = "pt";
+      names.append(pt);
     }
+    const m = distance(ep);
+    const dist = finite(m) ? (originPoint.sim ? "模擬 " : "") +
+      (m < 1000 ? Math.round(m) + " m" : (m / 1000).toFixed(1) + " km") : "";
+    names.append(node("span", "small", join(ep.route_tag, dist, walk(ep).replace(/^模擬 · /, ""))));
+    item.append(node("span", "serial", ep.number), names);
+    if (ep.id === episode.id) {
+      item.setAttribute("aria-current", "true");
+      item.append(node("span", "small selected", audio.paused ? "✓ 已選" : "✓ 正在聽"));
+    } else item.append(node("span", "small", clock(ep.duration_sec)));
+    return item;
+  }));
+}
+
+function sortFrom(pos, message) {
+  geoRequest++;
+  originPoint = pos;
+  nearest = Boolean(pos);
+  $("geo").textContent = message;
+  showEpisodes();
+}
+
+function locate() {
+  const request = ++geoRequest;
+  const reject = () => {
+    if (request === geoRequest) sortFrom(null, "未能定位，已保留路線順序。");
+  };
+  if (!navigator.geolocation) return reject();
+  $("geo").textContent = "正在定位…";
+  navigator.geolocation.getCurrentPosition(({coords}) => {
+    if (request === geoRequest) sortFrom({ lat: coords.latitude, lng: coords.longitude }, "已按目前位置由近至遠排列");
+  }, reject, { timeout: 8000, maximumAge: 60000, enableHighAccuracy: true });
+}
+
+function initChooser() {
+  $("route").onclick = () => {
+    geoRequest++;
+    nearest = false;
+    $("geo").textContent = originPoint?.sim ? "模擬定位 · " + originPoint.label : "";
+    showEpisodes();
+  };
+  $("nearest").onclick = () => originPoint ?
+    sortFrom(originPoint, originPoint.sim ? "模擬定位 · " + originPoint.label : "依 GPS 距離排序") : locate();
+  $("locate").onclick = locate;
+  $("play-nearest").onclick = () => choose(ordered[0], true);
+  for (const loc of list(catalog.sim_locations)) {
+    if (!clean(loc.label) || !finite(loc.lat) || !finite(loc.lng)) continue;
+    $("presets").append(button(loc.label, () => {
+      sortFrom({ ...loc, sim: true }, "模擬定位 · " + loc.label);
+      $("simulator").open = false;
+      $("chooser").querySelector(".scroll").scrollTop = 0;
+    }));
   }
-  updateCurrentDistanceBadge();
+  $("simulator").hidden = !$("presets").childElementCount;
+  $("source").textContent = label(catalog.site?.subtitle, "AI 雙人語音導覽");
+  link($("source"), label(catalog.site?.source_name, "景點資料來源"), https(catalog.site?.source_url));
 }
 
-function updateSortUI() {
-  const isNearest = state.sortMode === "nearest" && Boolean(state.userLocation);
-  els.btnSortNearest.classList.toggle("is-active", isNearest);
-  els.btnSortRoute.classList.toggle("is-active", !isNearest);
-  els.episodeStripHeading.textContent = isNearest
-    ? "依距離由近到遠排序"
-    : "澳門世遺經典漫步順序";
-
-  if (isNearest && state.orderedEpisodes.length > 0) {
-    const nearest = state.orderedEpisodes[0];
-    const distM = state.distanceByEpId.get(nearest.id);
-    const farAway = Number.isFinite(distM) && distM > 20000;
-    const prefix = state.userLocation.isSimulated
-      ? `模擬位置「${state.userLocation.label}」`
-      : "即時 GPS 定位";
-
-    els.geoStatusRow.classList.add("is-active");
-    if (farAway) {
-      els.geoStatusText.textContent = `${prefix}：目前距澳門約 ${formatDistance(distM)}，已由近到遠排序（也可用下方模擬定位體驗）。`;
-    } else {
-      const mins = estimateWalkMinutes(distM);
-      els.geoStatusText.textContent = `${prefix} · 最近景點：${nearest.attraction_name}（${formatDistance(distM)} · 步行約 ${mins} 分鐘）`;
-    }
-    els.btnPlayNearest.hidden = nearest.id === state.activeEpisodeId;
-  } else {
-    els.geoStatusRow.classList.remove("is-active");
-    els.btnPlayNearest.hidden = true;
-    if (!state.userLocation) {
-      els.geoStatusText.textContent = "點擊「智能最近」或下方模擬定位，自動把最近的景點排到第一集！";
-    } else {
-      els.geoStatusText.textContent = "目前為經典南→北漫步順序，隨時可切回「智能最近」排序。";
-    }
+function setPanel(name) {
+  const old = panel;
+  panel = name;
+  stopMotion();
+  for (const id of ["drawer", "chooser"]) {
+    const open = id === name;
+    $(id).toggleAttribute("inert", !open);
+    $(id).classList.toggle("open", open);
+    $(id === "drawer" ? "stub" : "sign").setAttribute("aria-expanded", open);
   }
-
-  // Highlight active simulator chip if simulated
-  const simId = state.userLocation?.isSimulated ? state.userLocation.id : null;
-  els.simChips.querySelectorAll(".sim-chip").forEach((chip) => {
-    chip.classList.toggle("is-selected", chip.dataset.simId === simId);
-  });
-}
-
-function updateCurrentDistanceBadge() {
-  const ep = getActiveEpisode();
-  if (!ep) return;
-  const distM = state.distanceByEpId.get(ep.id);
-  if (state.userLocation && Number.isFinite(distM)) {
-    els.currentDistanceBadge.hidden = false;
-    const label = distM <= 15000
-      ? `距你 ${formatDistance(distM)} · 步行約 ${estimateWalkMinutes(distM)} 分`
-      : `距你 ${formatDistance(distM)}`;
-    els.currentDistanceBadge.textContent = label;
-  } else {
-    els.currentDistanceBadge.hidden = true;
+  $("handle").setAttribute("aria-expanded", name === "drawer");
+  $("drawer").dataset.state = name === "drawer" ? "EXPANDED" : "COLLAPSED";
+  $("reading").toggleAttribute("inert", !!name);
+  $("stub").toggleAttribute("inert", !!name);
+  $("sign").toggleAttribute("inert", !!name && app.classList.contains("short"));
+  $("return").hidden = !!name || mode !== "USER_BROWSING";
+  if (name === "drawer") {
+    const body = $("drawer-body");
+    body.scrollTop = activePoi ? activePoi.el.offsetTop - body.offsetTop : 0;
+    $("handle").focus({ preventScroll: true });
+  } else if (name === "chooser") {
+    showEpisodes();
+    $("chooser").querySelector(".scroll").scrollTop = 0;
+    $("close").focus({ preventScroll: true });
+  } else if (old) {
+    $(old === "drawer" ? "stub" : "sign").focus({ preventScroll: true });
+    syncCue(audio.currentTime, true);
+    watchCue();
   }
+  idle();
 }
 
-function requestRealGeolocation({ autoSelectNearest = true } = {}) {
-  if (!("geolocation" in navigator)) {
-    els.geoStatusText.textContent = "此瀏覽器不支援 GPS 定位，請直接使用下方「模擬定位」體驗智能排序！";
-    return;
-  }
-
-  els.geoStatusText.textContent = "正在取得 GPS 定位並計算最近景點…";
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      state.userLocation = {
-        id: "gps-live",
-        label: "目前位置",
-        lat: pos.coords.latitude,
-        lng: pos.coords.longitude,
-        isSimulated: false,
-      };
-      state.sortMode = "nearest";
-      recalculateDistancesAndSort({ autoSelectNearest });
-    },
-    () => {
-      els.geoStatusRow.classList.remove("is-active");
-      els.geoStatusText.textContent = "無法取得系統定位權限，已為您保留下方「模擬定位」可一鍵測試智能排序！";
-    },
-    { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
-  );
+// Only the handle and stub capture a vertical gesture. The ticket body scrolls freely.
+function bindHandle(el, opening) {
+  let start, suppress = false;
+  const toggle = () => setPanel(opening ? "drawer" : null);
+  el.onclick = e => { if (!suppress || !e.detail) toggle(); };
+  el.onpointerdown = e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    suppress = false;
+    start = e;
+    el.setPointerCapture(e.pointerId);
+  };
+  el.onpointercancel = () => { start = null; };
+  el.onpointerup = e => {
+    if (start?.pointerId !== e.pointerId) return;
+    const dx = Math.abs(e.clientX - start.clientX);
+    const dy = (e.clientY - start.clientY) * (opening ? -1 : 1);
+    start = null;
+    suppress = Math.max(dx, Math.abs(dy)) > 6;
+    if (dy >= 32 && dy > dx * 1.5) toggle();
+  };
 }
 
-function renderSimulatorChips() {
-  els.simChips.innerHTML = "";
-  const presets = state.catalog?.sim_locations || [];
-  presets.forEach((loc) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "sim-chip";
-    btn.dataset.simId = loc.id;
-    btn.textContent = loc.label;
-    btn.addEventListener("click", () => {
-      state.userLocation = {
-        id: loc.id,
-        label: loc.label,
-        lat: loc.lat,
-        lng: loc.lng,
-        isSimulated: true,
-      };
-      state.sortMode = "nearest";
-      recalculateDistancesAndSort({ autoSelectNearest: true });
-      els.episodeSelector.scrollTo({ left: 0, behavior: "smooth" });
-    });
-    els.simChips.appendChild(btn);
-  });
+function mapAction(foot, card) {
+  const maps = raw => {
+    const url = https(raw);
+    if (url && ((["www.google.com", "google.com"].includes(url.hostname) && /^\/maps(?:\/|$)/.test(url.pathname)) ||
+      ["maps.google.com", "maps.app.goo.gl"].includes(url.hostname))) return url;
+  };
+  const title = clean(card.title);
+  const same = title && title === clean(episode.location?.name);
+  const direct = maps(card.cta_url) || (same && maps(episode.location.maps_url));
+  if (direct) link(foot, "Google Maps 導航 ↗", direct, "map");
+  else if (title) link(foot, "在 Google Maps 搜尋 ↗",
+    new URL("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("澳門 " + title)), "map");
 }
 
-/* ==========================================================================
-   Rendering: Episodes, Prime Ad/Offer Slot, Live Events, POI Cards
-   ========================================================================== */
-
-function renderEpisodeSelector() {
-  els.episodeSelector.innerHTML = "";
-  els.episodeCountLabel.textContent = `共 ${state.orderedEpisodes.length} 集`;
-  const isNearestMode = state.sortMode === "nearest" && Boolean(state.userLocation);
-
-  state.orderedEpisodes.forEach((ep, idx) => {
-    const isActive = ep.id === state.activeEpisodeId;
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = `ep-tab${isActive ? " is-active" : ""}`;
-    btn.setAttribute("role", "tab");
-    btn.setAttribute("aria-selected", String(isActive));
-    btn.dataset.epId = ep.id;
-
-    const top = document.createElement("div");
-    top.className = "ep-tab-top";
-
-    const tag = document.createElement("span");
-    const distM = state.distanceByEpId.get(ep.id);
-    if (isNearestMode && Number.isFinite(distM)) {
-      tag.className = `ep-tab-tag${idx === 0 ? " ep-tab-tag--nearest" : ""}`;
-      tag.textContent = idx === 0 ? `最近 · ${formatDistance(distM)}` : formatDistance(distM);
-    } else {
-      tag.className = "ep-tab-tag";
-      tag.textContent = ep.route_tag || ep.number;
-    }
-
-    const dur = document.createElement("span");
-    dur.className = "ep-tab-dur";
-    dur.textContent = formatTime(ep.duration_sec);
-
-    top.appendChild(tag);
-    top.appendChild(dur);
-
-    const name = document.createElement("span");
-    name.className = "ep-tab-name";
-    name.textContent = ep.attraction_name || ep.title;
-
-    const sub = document.createElement("span");
-    sub.className = "ep-tab-sub";
-    sub.textContent = (ep.topics || []).slice(0, 2).map((t) => `#${t}`).join(" ");
-
-    btn.appendChild(top);
-    btn.appendChild(name);
-    btn.appendChild(sub);
-
-    btn.addEventListener("click", () => {
-      if (ep.id !== state.activeEpisodeId) {
-        selectEpisodeById(ep.id, { autoplay: !els.audio.paused });
-      }
-    });
-
-    els.episodeSelector.appendChild(btn);
-  });
-}
-
-function renderAdSlot(ep) {
-  els.adSlotContainer.innerHTML = "";
-  const allAds = state.catalog?.ads || [];
-  if (allAds.length === 0) return;
-
-  const zone = ep?.ad_zone || "central";
-  const zoneMatched = allAds.filter((a) => Array.isArray(a.zones) && a.zones.includes(zone));
-  const pool = zoneMatched.length > 0 ? zoneMatched : allAds;
-  const ad = pool[state.adRotationOffset % pool.length];
-  const isPartner = ad.type === "ad";
-
-  const card = document.createElement("div");
-  card.className = `ad-card${isPartner ? " ad-card--partner" : ""}`;
-  card.dataset.adId = ad.id;
-
-  const top = document.createElement("div");
-  top.className = "ad-top-row";
-
-  const sponsor = document.createElement("span");
-  sponsor.className = "ad-sponsor-tag";
-  sponsor.textContent = ad.sponsor_label || "贊助推廣";
-
-  const badge = document.createElement("span");
-  badge.className = "ad-badge";
-  badge.textContent = ad.badge || "精選推廣";
-
-  top.appendChild(sponsor);
-  top.appendChild(badge);
-
-  const title = document.createElement("h4");
-  title.className = "ad-title";
-  title.textContent = ad.title;
-
-  const sub = document.createElement("p");
-  sub.className = "ad-subtitle";
-  sub.textContent = ad.subtitle;
-
-  const bottom = document.createElement("div");
-  bottom.className = "ad-bottom-row";
-
-  if (ad.promo_code) {
-    const copyBtn = document.createElement("button");
-    copyBtn.type = "button";
-    copyBtn.className = "promo-copy-btn";
-    copyBtn.textContent = `優惠碼：${ad.promo_code}`;
-    copyBtn.addEventListener("click", () => {
-      navigator.clipboard?.writeText(ad.promo_code).catch(() => {});
-      copyBtn.textContent = `已複製：${ad.promo_code} ✓`;
-      setTimeout(() => {
-        copyBtn.textContent = `優惠碼：${ad.promo_code}`;
-      }, 1800);
-    });
-    bottom.appendChild(copyBtn);
-  }
-
-  const cta = document.createElement("a");
-  cta.className = "ad-cta";
-  cta.href = ad.cta_url || "#";
-  cta.target = "_blank";
-  cta.rel = "noopener noreferrer";
-  cta.textContent = `${ad.cta_label || "查看詳情"} →`;
-  bottom.appendChild(cta);
-
-  card.appendChild(top);
-  card.appendChild(title);
-  card.appendChild(sub);
-  card.appendChild(bottom);
-  els.adSlotContainer.appendChild(card);
-}
-
-function renderLiveEvents(ep) {
-  els.eventsList.innerHTML = "";
-  const events = state.eventsData?.events || [];
-
-  if (state.eventsData?.updated_at) {
-    const shortDate = String(state.eventsData.updated_at).slice(0, 10);
-    els.eventsUpdatedLabel.textContent = `更新於 ${shortDate}`;
-  }
-
-  if (events.length === 0) {
-    const p = document.createElement("p");
-    p.className = "section-tip";
-    p.textContent = "目前暫無本區特別活動公告，請參考澳門旅遊局盛事月曆。";
-    els.eventsList.appendChild(p);
-    return;
-  }
-
-  // Prioritize events related to the currently selected attraction
-  const related = ep ? events.filter((e) => (e.related_episodes || []).includes(ep.id)) : [];
-  const toShow = related.length > 0 ? related : events.slice(0, 2);
-
-  toShow.forEach((evt) => {
-    const card = document.createElement("article");
-    card.className = "event-card";
-
-    const top = document.createElement("div");
-    top.className = "event-top";
-
-    const tag = document.createElement("span");
-    tag.className = "event-tag";
-    tag.textContent = evt.tag || "近期活動";
-
-    const dateEl = document.createElement("span");
-    dateEl.className = "event-date";
-    dateEl.textContent = evt.date_text || "";
-
-    top.appendChild(tag);
-    top.appendChild(dateEl);
-
-    const title = document.createElement("h4");
-    title.className = "event-title";
-    title.textContent = evt.title;
-
-    const summary = document.createElement("p");
-    summary.className = "event-summary";
-    summary.textContent = evt.summary;
-
-    const foot = document.createElement("div");
-    foot.className = "event-foot";
-
-    const venue = document.createElement("span");
-    venue.textContent = `地點：${evt.venue || "澳門歷史城區"}`;
-
-    const link = document.createElement("a");
-    link.className = "event-link";
-    link.href = evt.url || "#";
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = "活動詳情 →";
-
-    foot.appendChild(venue);
-    foot.appendChild(link);
-
-    card.appendChild(top);
-    card.appendChild(title);
-    card.appendChild(summary);
-    card.appendChild(foot);
-    els.eventsList.appendChild(card);
-  });
-}
-
-function renderCards(ep) {
-  els.cardsList.innerHTML = "";
-  const cards = Array.isArray(ep.cards) ? ep.cards : [];
-
-  cards.forEach((card) => {
-    const article = document.createElement("article");
-    article.className = "poi-card";
-    article.dataset.cardId = card.id;
-    article.dataset.triggerSec = String(card.trigger_sec ?? 0);
-
-    const top = document.createElement("div");
-    top.className = "poi-top";
-
-    const badge = document.createElement("span");
-    badge.className = "poi-badge";
-    badge.textContent = card.badge || "打卡彩蛋";
-
-    const live = document.createElement("span");
-    live.className = "poi-live-badge";
-    live.innerHTML = `<i class="poi-live-dot" aria-hidden="true"></i>正在介紹`;
-
-    const jumpBtn = document.createElement("button");
-    jumpBtn.type = "button";
-    jumpBtn.className = "poi-jump-btn";
-    jumpBtn.textContent = `▶ ${formatTime(card.trigger_sec ?? 0)}`;
-    jumpBtn.title = "跳轉至此介紹段落";
-    jumpBtn.addEventListener("click", () => {
-      seekToPosition(Number(card.trigger_sec ?? 0), { playAfter: true });
-    });
-
-    top.appendChild(badge);
-    top.appendChild(live);
-    top.appendChild(jumpBtn);
-
-    const title = document.createElement("h4");
-    title.className = "poi-title";
-    title.textContent = card.title;
-
-    const subtitle = document.createElement("p");
-    subtitle.className = "poi-subtitle";
-    subtitle.textContent = card.subtitle;
-
-    const footer = document.createElement("div");
-    footer.className = "poi-footer";
-
-    const meta = document.createElement("span");
-    meta.className = "poi-meta";
-    meta.textContent = card.meta || "";
-
-    const cta = document.createElement("a");
-    cta.className = "poi-cta";
-    cta.href = card.cta_url || "#";
-    cta.target = "_blank";
-    cta.rel = "noopener noreferrer";
-    cta.innerHTML = `
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M12 21C15.5 17.4 18 14.1 18 10.5A6 6 0 1 0 6 10.5C6 14.1 8.5 17.4 12 21Z" stroke="currentColor" stroke-width="2" />
-        <circle cx="12" cy="10.5" r="2.2" fill="currentColor" />
-      </svg>
-      <span>${card.cta_label || "打開地圖"}</span>
-    `;
-
-    footer.appendChild(meta);
-    footer.appendChild(cta);
-
-    article.appendChild(top);
-    article.appendChild(title);
-    article.appendChild(subtitle);
-    article.appendChild(footer);
-    els.cardsList.appendChild(article);
-  });
-}
-
-function syncPoiCards(currentTime) {
-  els.cardsList.querySelectorAll(".poi-card").forEach((cardEl) => {
-    const triggerSec = Number(cardEl.dataset.triggerSec || 0);
-    const triggered = currentTime >= triggerSec && (currentTime > 0 || !els.audio.paused);
-    cardEl.classList.toggle("is-triggered", triggered);
-  });
-}
-
-/* ==========================================================================
-   Audio Seeking (with Blob fallback for local servers lacking Accept-Ranges)
-   ========================================================================== */
-
-function isRangeSeekable(targetSec) {
-  const { seekable } = els.audio;
-  if (!seekable || seekable.length === 0) return false;
-  for (let i = 0; i < seekable.length; i += 1) {
-    if (targetSec >= seekable.start(i) && targetSec <= seekable.end(i)) {
-      return true;
-    }
-  }
-  return false;
-}
-
-async function ensureBlobSrcForEpisode(ep) {
-  if (state.blobUrlCache.has(ep.id)) return state.blobUrlCache.get(ep.id);
-  const resp = await fetch(ep.audio_url);
-  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-  const blob = await resp.blob();
-  const url = URL.createObjectURL(blob);
-  state.blobUrlCache.set(ep.id, url);
-  return url;
-}
-
-async function seekToPosition(targetSec, { playAfter = false } = {}) {
-  const ep = getActiveEpisode();
-  if (!ep) return;
-
-  const maxDur = Number.isFinite(els.audio.duration) && els.audio.duration > 0
-    ? els.audio.duration
-    : ep.duration_sec;
-  const clamped = Math.max(0, Math.min(targetSec, maxDur || targetSec));
-
-  const usingBlob = els.audio.src.startsWith("blob:");
-  if (!usingBlob && clamped > 0.25 && !isRangeSeekable(clamped)) {
-    try {
-      const wasPlaying = !els.audio.paused || playAfter;
-      const blobUrl = await ensureBlobSrcForEpisode(ep);
-      if (getActiveEpisode()?.id !== ep.id) return;
-
-      await new Promise((resolve) => {
-        const onReady = () => {
-          els.audio.removeEventListener("loadedmetadata", onReady);
-          els.audio.removeEventListener("error", onReady);
-          resolve();
-        };
-        els.audio.addEventListener("loadedmetadata", onReady, { once: true });
-        els.audio.addEventListener("error", onReady, { once: true });
-        els.audio.src = blobUrl;
-        els.audio.playbackRate = SPEED_OPTIONS[state.speedIndex];
-        els.audio.load();
+function ticket(card, index) {
+  const offer = card.type === "offer";
+  const el = node("article", offer ? "ticket offer" : "ticket");
+  const body = node("div", "ticket-body");
+  const head = node("div", "ticket-head");
+  const foot = node("div", "ticket-foot");
+  const serial = pad(index + 1);
+  const title = label(card.title, offer ? "商戶優惠" : "景點 " + (index + 1));
+  if (offer) {
+    head.append(node("span", "seal", "商戶優惠"), node("span", "", join(card.sponsor_label, card.badge)));
+    const code = clean(card.promo_code);
+    if (code) {
+      const copy = button("複製優惠碼", async () => {
+        try {
+          await navigator.clipboard.writeText(code);
+          copy.textContent = "已複製 ✓";
+        } catch { copy.textContent = "請手動選取優惠碼"; }
       });
+      foot.append(node("code", "", code), copy);
+    }
+    link(foot, label(card.cta_label, "查看優惠") + " ↗", https(card.cta_url));
+  } else {
+    head.append(node("span", "serial", join(episode.number, serial, card.badge)), node("span", "current", "講到這裡"));
+    mapAction(foot, card);
+    const sec = card.trigger_sec;
+    const jump = button("從 " + clock(sec) + " 播放", () => seekToPosition(sec, true));
+    if (finite(sec) && sec >= 0) foot.append(jump);
+    points.push({ el, title, sec, jump, serial });
+  }
+  body.append(head, node("h3", "", title), node("p", "", card.subtitle), node("p", "small", card.meta));
+  el.append(body, foot);
+  return el;
+}
 
-      if (getActiveEpisode()?.id !== ep.id) return;
-      els.audio.currentTime = clamped;
-      const dur = Number.isFinite(els.audio.duration) && els.audio.duration > 0
-        ? els.audio.duration
-        : ep.duration_sec || 0;
-      updateSliderVisual(clamped, dur);
-      syncPoiCards(clamped);
-      updateMediaSessionPosition();
-      if (wasPlaying) {
-        els.audio.play().catch(() => setAudioNotice("請點擊播放鍵開始收聽導覽。"));
-      }
+function promotions(cards) {
+  const partner = c => c.type === "offer" || c.type === "ad";
+  const local = cards.filter(partner);
+  const global = list(catalog.ads).filter(c => partner(c) && !local.some(l => l.id && l.id === c.id));
+  const matched = global.filter(c => list(c.zones).includes(label(episode.ad_zone, "central")));
+  const pool = local.concat(matched.length ? matched : global.map(c => ({ ...c, sponsor_label: "精選合作" })));
+  pool.sort((a,b) => Number(a.type === "ad") - Number(b.type === "ad"));
+  $("partners").hidden = !pool.length;
+  $("btn-rotate-ad").hidden = pool.length < 2;
+  if (!pool.length) return "";
+  let index = 0;
+  const display = () => {
+    const c = pool[index];
+    if (c.type === "offer") {
+      $("partner-title").textContent = "商戶優惠";
+      $("promotion").replaceChildren(ticket(c, index));
+    } else {
+      $("partner-title").textContent = "廣告";
+      const ad = node("article", "advert");
+      ad.append(node("p", "small", join(c.sponsor_label, c.badge)), node("h4", "", c.title), node("p", "", c.subtitle));
+      link(ad, label(c.cta_label, "查看詳情") + " ↗", https(c.cta_url));
+      $("promotion").replaceChildren(ad);
+    }
+  };
+  $("btn-rotate-ad").onclick = () => { index = (index + 1) % pool.length; display(); };
+  display();
+  return pool[0].type === "offer" ? (matched.length ? "周邊優惠" : "精選合作") : "廣告";
+}
+
+function showTickets() {
+  points = [];
+  activePoi = null;
+  const cards = list(episode.cards);
+  const places = cards.filter(c => c.type === "poi" || !clean(c.type));
+  $("cards-list").replaceChildren(...places.map(ticket));
+  promoLabel = promotions(cards);
+  showEvents();
+  $("stamp").textContent = "";
+  $("stub").classList.remove("flash");
+}
+
+function showEvents() {
+  const related = events.filter(e => list(e.related_episodes).includes(episode.id) || list(episode.related_event_ids).includes(e.id));
+  $("events-section").hidden = !related.length;
+  $("events-list").replaceChildren(...related.map(e => {
+    const item = node("article", "event");
+    item.append(node("p", "small", join(e.tag, e.date_text)), node("h4", "", e.title),
+      node("p", "", e.summary), node("p", "small", e.venue));
+    link(item, "活動詳情 ↗", https(e.url));
+    return item;
+  }));
+  defaultStub = points.length ? "本集景點 · " + points.length + " 處" : related.length ? "本區活動" : promoLabel;
+  $("stub").hidden = !defaultStub;
+  $("drawer-title").textContent = defaultStub;
+  if (!activePoi) $("poi-label").textContent = defaultStub;
+}
+
+function syncPoi(t, natural) {
+  let current = null;
+  for (const p of points) {
+    if (finite(p.sec) && p.sec >= 0 && !p.jump.hidden && p.sec <= t && (!current || p.sec > current.sec)) current = p;
+  }
+  if (current === activePoi) return;
+  activePoi?.el.removeAttribute("aria-current");
+  activePoi = current;
+  current?.el.setAttribute("aria-current", "true");
+  $("stamp").textContent = current ? current.serial + "  講到這裡" : "";
+  $("poi-label").textContent = current ? current.title : defaultStub;
+  if (natural && current && !panel) $("stub").classList.add("flash");
+}
+
+// Transcript scroll state. Keep the reader's physical anchor when line heights change.
+let mode = null, motion = null, idleTimer, contact = null, readingAnchor = null;
+let keyboard = false, heldKey = false;
+const pointers = new Set();
+const suspended = () => panel || document.hidden;
+const browsing = () => mode === "USER_BROWSING";
+
+function stopMotion() {
+  if (!motion) return;
+  const y = transcript.getBoundingClientRect().top;
+  motion.cancel();
+  motion = null;
+  reader.scrollTop += transcript.getBoundingClientRect().top - y;
+}
+
+function positionCue(animate) {
+  if (mode !== "AUTO_FOLLOW" || suspended() || contact) return;
+  stopMotion();
+  const el = cues[anchorIndex].el;
+  const h = reader.clientHeight;
+  const top = el.getBoundingClientRect().top - reader.getBoundingClientRect().top;
+  const middle = top + el.offsetHeight / 2;
+  if (el.offsetHeight <= h && middle >= h * .4 && middle <= h * .56) return;
+  const previous = reader.scrollTop;
+  reader.scrollTop += el.offsetHeight > h ? top : middle - h * .48;
+  const dy = reader.scrollTop - previous;
+  if (animate && dy && Math.abs(dy) < h && !reduced.matches && transcript.animate) {
+    motion = transcript.animate([{ transform: "translateY(" + dy + "px)" }, { transform: "none" }],
+      { duration: 280, easing: "cubic-bezier(.22,1,.36,1)" });
+    motion.onfinish = () => { motion = null; };
+  }
+}
+
+function syncCue(t, instant = false) {
+  if (!mode || suspended()) return;
+  let lo = 0, hi = cues.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (cues[mid].start_sec <= t) lo = mid + 1;
+    else hi = mid;
+  }
+  const i = lo > 0 && t < cues[lo - 1].end_sec ? lo - 1 : -1;
+  const next = Math.max(0, lo - 1);
+  if (activeCue === i && next === anchorIndex && !instant) return;
+  const old = anchorIndex;
+  stopMotion();
+  const y = cues[old].el.getBoundingClientRect().top;
+  cues[activeCue]?.el.removeAttribute("aria-current");
+  for (const j of [old - 1, old + 1]) cues[j]?.el.classList.remove("near");
+  activeCue = i;
+  anchorIndex = next;
+  if (i >= 0) {
+    cues[i].el.setAttribute("aria-current", "true");
+    for (const j of [i - 1, i + 1]) cues[j]?.el.classList.add("near");
+  }
+  if (browsing()) return;
+  reader.scrollTop += cues[old].el.getBoundingClientRect().top - y;
+  if (i >= 0 || instant || next !== old) positionCue(!instant && Math.abs(next - old) <= 1);
+}
+
+function follow() {
+  clearTimeout(idleTimer);
+  if (!mode) return;
+  readingAnchor = null;
+  mode = "AUTO_FOLLOW";
+  reader.dataset.mode = mode;
+  reader.classList.remove("browsing");
+  $("return").hidden = true;
+  syncCue(audio.currentTime, true);
+}
+
+function busy() {
+  return suspended() || pointers.size || heldKey || scrubbing ||
+    window.getSelection()?.isCollapsed === false || (keyboard && $("reading").contains(document.activeElement) && document.activeElement !== reader);
+}
+
+function idle(delay = 6000) {
+  clearTimeout(idleTimer);
+  if (!browsing() || busy()) return;
+  idleTimer = setTimeout(() => {
+    if (browsing() && !busy()) follow();
+  }, delay);
+}
+
+function rememberReadingPosition(y) {
+  const bounds = reader.getBoundingClientRect();
+  const target = y ?? bounds.top + bounds.height * .48;
+  const el = cues.find(c => c.el.getBoundingClientRect().bottom >= target)?.el || cues[cues.length - 1].el;
+  readingAnchor = { el, offset: el.getBoundingClientRect().top - bounds.top };
+}
+
+function restoreReadingPosition() {
+  if (!readingAnchor) return;
+  const { el, offset } = readingAnchor;
+  reader.scrollTop += el.getBoundingClientRect().top - reader.getBoundingClientRect().top - offset;
+}
+
+function browse(y) {
+  if (!mode || suspended()) return;
+  stopMotion();
+  if (!browsing()) {
+    rememberReadingPosition(y);
+    mode = "USER_BROWSING";
+    reader.dataset.mode = mode;
+    reader.classList.add("browsing");
+    $("return").hidden = false;
+    restoreReadingPosition();
+  }
+  idle();
+}
+
+function initReading() {
+  $("return").onclick = follow;
+  reader.addEventListener("wheel", e => { if (e.deltaY && !e.ctrlKey) browse(e.clientY); }, { passive: true });
+  reader.onscroll = () => {
+    if (browsing() && !suspended()) {
+      rememberReadingPosition();
+      idle("onscrollend" in reader ? 6000 : 6150);
+    }
+  };
+  reader.addEventListener("scrollend", () => idle());
+  reader.onpointerdown = e => {
+    if (!mode || !e.isPrimary) return;
+    stopMotion();
+    contact = e;
+    if (e.clientX >= reader.getBoundingClientRect().left + reader.clientWidth) browse(e.clientY);
+  };
+  const moved = point => {
+    if (!contact) return;
+    const dy = Math.abs(point.clientY - contact.clientY);
+    if (dy > 4 && dy > Math.abs(point.clientX - contact.clientX)) browse(contact.clientY);
+  };
+  reader.addEventListener("pointermove", moved);
+  reader.addEventListener("touchmove", e => moved(e.touches[0]), { passive: true });
+  document.addEventListener("pointerdown", e => {
+    keyboard = false;
+    pointers.add(e.pointerId);
+    clearTimeout(idleTimer);
+  }, true);
+  const release = e => {
+    pointers.delete(e.pointerId);
+    if (contact?.pointerId === e.pointerId) {
+      if (e.type === "pointercancel" && e.pointerType === "touch") browse(contact.clientY);
+      contact = null;
+      if (!browsing()) positionCue(false);
+    }
+    idle();
+  };
+  document.addEventListener("pointerup", release);
+  document.addEventListener("pointercancel", release);
+  // Native touch scrolling cancels pointer capture before the finger is lifted.
+  document.addEventListener("touchstart", () => { pointers.add("touch"); idle(); }, { passive: true });
+  const touchEnd = e => { if (!e.touches.length) pointers.delete("touch"); idle(); };
+  document.addEventListener("touchend", touchEnd);
+  document.addEventListener("touchcancel", touchEnd);
+  document.addEventListener("selectionchange", () => idle());
+  document.addEventListener("focusin", e => {
+    if (keyboard && e.target.closest(".cue")) browse();
+    idle();
+  });
+  document.addEventListener("keydown", e => {
+    keyboard = heldKey = true;
+    clearTimeout(idleTimer);
+    if (e.key === "Escape" && panel) setPanel(null);
+    if (reader.contains(e.target) && /^(Arrow|Page|Home|End)/.test(e.key)) browse();
+  });
+  document.addEventListener("keyup", () => { heldKey = false; idle(); });
+  window.addEventListener("blur", () => {
+    contact = null;
+    heldKey = false;
+    pointers.clear();
+    cancelDrag();
+    idle();
+  });
+}
+
+function showReading() {
+  readingAnchor = null;
+  const d = duration() || Infinity;
+  const rows = list(episode.transcript).filter(c => clean(c.text) && finite(c.start_sec) && finite(c.end_sec) &&
+    c.start_sec >= 0 && c.start_sec < d && c.end_sec > c.start_sec).sort((a,b) => a.start_sec - b.start_sec);
+  cues = [];
+  let end = 0;
+  transcript.replaceChildren();
+  for (const row of rows) {
+    if (row.start_sec < end) continue;
+    end = Math.min(row.end_sec, d);
+    const key = row.speaker;
+    const known = key === "host_a" || key === "host_b";
+    const name = known ? label(catalog.hosts?.[key]?.name, key === "host_a" ? "主持 A" : "主持 B") : "旁白";
+    const el = button("", () => seekToPosition(row.start_sec), "cue");
+    el.append(node("span", "speaker " + (known ? key : ""), name), node("span", "sentence", row.text));
+    const item = node("li");
+    item.append(el);
+    transcript.append(item);
+    cues.push({ start_sec: row.start_sec, end_sec: end, el });
+  }
+  mode = cues.length ? "AUTO_FOLLOW" : null;
+  reader.dataset.mode = mode || "GUIDE";
+  activeCue = -1;
+  anchorIndex = 0;
+  reader.classList.remove("browsing");
+  reader.setAttribute("aria-label", mode ? "同步字幕，點句跳播" : "本集導讀");
+  transcript.hidden = !mode;
+  $("return").hidden = true;
+  $("guide").hidden = !!mode;
+  $("title").textContent = episode.title;
+  $("summary").textContent = label(episode.summary, list(episode.topics).map(clean).filter(Boolean).join(" · "));
+  $("quote").textContent = clean(episode.highlight_quote);
+  reader.scrollTop = 0;
+}
+
+function layout() {
+  if (!episode) return;
+  const em = parseFloat(getComputedStyle(app).fontSize);
+  app.classList.toggle("enlarged", em > 19);
+  reader.classList.toggle("large", em > 16 || window.visualViewport?.scale > 1);
+  const h = $("stage").clientHeight;
+  app.classList.toggle("short", h < 320);
+  $("sign").toggleAttribute("inert", !!panel && h < 320);
+  app.classList.remove("compact");
+  app.classList.toggle("compact", reader.clientHeight < 160);
+  transcript.style.setProperty("--edge", Math.ceil(reader.clientHeight * .55) + "px");
+  restoreReadingPosition();
+  positionCue(false);
+}
+
+// Transport, native playback and lock-screen state.
+function progress(t) {
+  const d = duration();
+  slider.disabled = !d;
+  slider.max = d || 1;
+  slider.value = clamp(t, d);
+  $("played").style.width = (d ? 100 * clamp(t,d) / d : 0) + "%";
+  $("time-current").textContent = clock(t);
+  $("time-duration").textContent = d ? clock(Math.round(d)) : "--:--";
+  slider.setAttribute("aria-valuetext", clock(t) + " / " + $("time-duration").textContent);
+}
+
+function updatePosition() {
+  const d = duration();
+  if (!session?.setPositionState || !d) return;
+  try {
+    session.setPositionState({ duration: d, playbackRate: audio.playbackRate, position: clamp(audio.currentTime, d) });
+  } catch { /* Some lock screens only support transport actions. */ }
+}
+
+function sync(natural = false) {
+  if (!episode || seeking || audio.seeking) return;
+  const t = audio.currentTime;
+  if (!scrubbing) progress(t);
+  syncCue(t);
+  syncPoi(t, natural && !audio.paused && !document.hidden);
+}
+
+function playback() {
+  const playing = !audio.paused && !audio.ended;
+  $("btn-play").setAttribute("aria-pressed", playing);
+  $("btn-play").setAttribute("aria-label", playing ? "暫停" : audio.ended ? "重新播放" : "播放");
+  const selected = document.querySelector(".episode .selected");
+  if (selected) selected.textContent = playing ? "✓ 正在聽" : "✓ 已選";
+  if (session) session.playbackState = audio.ended ? "none" : playing ? "playing" : "paused";
+  updatePosition();
+}
+
+// timeupdate can be several words apart. Only check the current cue boundaries
+// between events, never assign a synthetic time or advance a buffering track.
+let frame = 0;
+function watchCue() {
+  cancelAnimationFrame(frame);
+  if (!mode || suspended() || audio.paused || audio.ended) return;
+  if (!seeking && !audio.seeking) syncCue(audio.currentTime);
+  frame = requestAnimationFrame(watchCue);
+}
+
+function play() {
+  const id = generation;
+  $("audio-notice").textContent = "";
+  if (seeking) seeking.play = true;
+  if (audio.error) {
+    if (blobUrl) URL.revokeObjectURL(blobUrl);
+    blobUrl = "";
+    blobRequest = null;
+    loadSource(episode.audio_url);
+  }
+  // Use the same inline audio element and invoke play inside the user gesture on Safari.
+  audio.play()?.catch(err => {
+    if (id !== generation || err.name === "AbortError") return;
+    $("audio-notice").textContent = "請再點一下播放鍵以開始收聽。";
+    playback();
+  });
+}
+
+function pause() {
+  if (seeking) seeking.play = false;
+  audio.pause();
+}
+
+function loadSource(src) {
+  audio.src = src;
+  audio.defaultPlaybackRate = rate;
+  audio.load();
+  audio.playbackRate = rate;
+}
+
+function clearSeek() {
+  clearTimeout(seeking?.timer);
+  seeking = null;
+}
+
+function failSeek() {
+  clearSeek();
+  progress(audio.currentTime);
+  sync();
+  $("audio-notice").textContent = "未能跳轉，請重試。";
+}
+
+function finishSeek() {
+  if (audio.seeking || (seeking && !seeking.applied)) return;
+  const request = seeking;
+  clearSeek();
+  sync();
+  updatePosition();
+  if (request?.play && audio.paused && !audio.ended) play();
+}
+
+function applySeek() {
+  if (!seeking || !audio.readyState || seeking.waiting || seeking.applied) return;
+  try {
+    seeking.applied = true;
+    audio.currentTime = clamp(seeking.target, duration() || Infinity);
+    if (!audio.seeking) finishSeek();
+  } catch { failSeek(); }
+}
+
+function fetchAudio() {
+  if (!blobRequest) {
+    blobRequest = fetch(episode.audio_url).then(response => {
+      if (!response.ok) throw Error("audio");
+      return response.blob();
+    });
+  }
+  return blobRequest;
+}
+
+// A browser that rejects a server's non-range response may fail before metadata.
+// Retry once as a local object URL, keeping the same element for Safari.
+async function sourceFailed() {
+  const id = generation;
+  const resume = seeking?.play ?? !audio.paused;
+  if (!blobUrl) {
+    try {
+      const blob = await fetchAudio();
+      if (generation !== id || blobUrl) return;
+      blobUrl = URL.createObjectURL(blob);
+      if (seeking) seeking.applied = false;
+      loadSource(blobUrl);
+      if (seeking?.play ?? resume) play();
       return;
     } catch {
-      // Fallback to normal seek
+      if (generation !== id) return;
+      blobRequest = null;
     }
   }
+  clearSeek();
+  playback();
+  $("audio-notice").textContent = "音檔未能載入，點播放鍵重試。";
+}
 
-  els.audio.currentTime = clamped;
-  updateSliderVisual(clamped, maxDur);
-  syncPoiCards(clamped);
-  updateMediaSessionPosition();
-
-  if (playAfter) {
-    els.audio.play().catch(() => setAudioNotice("請點擊播放鍵開始收聽導覽。"));
+async function seekToPosition(seconds, startPlaying = false) {
+  if (!finite(seconds)) return;
+  const target = clamp(seconds, duration() || Infinity);
+  const resume = startPlaying || (seeking?.play ?? !audio.paused);
+  clearSeek();
+  const request = { target, play: resume, applied: false, waiting: false };
+  seeking = request;
+  request.timer = setTimeout(failSeek, 12000);
+  $("audio-notice").textContent = "";
+  if (startPlaying && audio.paused) play();
+  // Python's basic HTTP server may return a full MP3 for a Range request.
+  let inRange = target === 0;
+  for (let i = 0; i < audio.seekable.length; i++) {
+    if (audio.seekable.start(i) <= target && audio.seekable.end(i) >= target) inRange = true;
   }
-}
-
-function seekBy(deltaSec) {
-  const ep = getActiveEpisode();
-  const duration = Number.isFinite(els.audio.duration) && els.audio.duration > 0
-    ? els.audio.duration
-    : ep?.duration_sec || 0;
-  const next = Math.max(0, Math.min((els.audio.currentTime || 0) + deltaSec, duration));
-  seekToPosition(next, { playAfter: !els.audio.paused });
-}
-
-function selectEpisodeById(epId, { autoplay = false } = {}) {
-  const ep = state.orderedEpisodes.find((item) => item.id === epId);
-  if (!ep) return;
-  state.activeEpisodeId = ep.id;
-  state.adRotationOffset = 0;
-  setAudioNotice("");
-
-  els.currentRouteTag.textContent = ep.route_tag || "澳門世遺";
-  els.currentEpNumber.textContent = ep.number || ep.id.toUpperCase();
-  els.currentEpLang.textContent = `${ep.language || "普通話"} · 雙人對談`;
-  els.currentTitle.textContent = ep.title;
-  els.currentSummary.textContent = ep.summary;
-
-  els.currentTopics.innerHTML = "";
-  (ep.topics || []).forEach((topic) => {
-    const span = document.createElement("span");
-    span.className = "topic-tag";
-    span.textContent = `#${topic}`;
-    els.currentTopics.appendChild(span);
-  });
-
-  updateSortUI();
-  updateCurrentDistanceBadge();
-  renderEpisodeSelector();
-  renderAdSlot(ep);
-  renderLiveEvents(ep);
-  renderCards(ep);
-
-  els.audio.pause();
-  els.audio.src = state.blobUrlCache.get(ep.id) || ep.audio_url;
-  els.audio.playbackRate = SPEED_OPTIONS[state.speedIndex];
-  els.audio.load();
-
-  updatePlayButtonUI(false);
-  updateSliderVisual(0, ep.duration_sec || 0);
-  syncPoiCards(0);
-  updateMediaSessionMetadata(ep);
-
-  if (autoplay) {
-    els.audio.play().catch(() => {});
+  if (!inRange && !blobUrl) {
+    request.waiting = true;
+    try {
+      const blob = await fetchAudio();
+      if (seeking !== request) return;
+      if (!blobUrl) {
+        blobUrl = URL.createObjectURL(blob);
+        loadSource(blobUrl);
+        if (request.play) play();
+      }
+    } catch {
+      if (seeking !== request) return;
+      blobRequest = null;
+      if (!audio.readyState) return failSeek();
+    }
+    request.waiting = false;
   }
+  applySeek();
 }
 
-function switchToNextEpisode(autoplay = true) {
-  const idx = state.orderedEpisodes.findIndex((e) => e.id === state.activeEpisodeId);
-  const nextIdx = (idx + 1) % state.orderedEpisodes.length;
-  const nextEp = state.orderedEpisodes[nextIdx];
-  if (nextEp) {
-    selectEpisodeById(nextEp.id, { autoplay });
-  }
+function skip(delta) {
+  seekToPosition((seeking?.target ?? audio.currentTime) + delta);
 }
 
-/* ==========================================================================
-   Media Session API
-   ========================================================================== */
-
-function updateMediaSessionMetadata(ep) {
-  if (!("mediaSession" in navigator) || !ep) return;
-  const siteTitle = state.catalog?.site?.title || "澳門世遺漫步 Podcast";
-  try {
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: ep.title,
-      artist: "阿欣 & 阿明（普通話）",
-      album: `${siteTitle} · ${ep.attraction_name || ep.route_tag || ""}`.trim(),
-    });
-  } catch {
-    // Ignore unsupported environments
-  }
+function rateChange() {
+  rate = rateOptions[(rateOptions.indexOf(rate) + 1) % rateOptions.length];
+  audio.playbackRate = audio.defaultPlaybackRate = rate;
+  $("btn-speed").textContent = rate + "×";
+  $("btn-speed").setAttribute("aria-label", "播放倍速 " + rate + " 倍");
+  updatePosition();
 }
 
-function updateMediaSessionPosition() {
-  if (!("mediaSession" in navigator) || typeof navigator.mediaSession.setPositionState !== "function") return;
-  const duration = els.audio.duration;
-  if (!Number.isFinite(duration) || duration <= 0) return;
-  try {
-    navigator.mediaSession.setPositionState({
-      duration,
-      playbackRate: els.audio.playbackRate || 1,
-      position: Math.min(els.audio.currentTime || 0, duration),
-    });
-  } catch {
-    // Ignore transient range errors
-  }
+function cancelDrag() {
+  if (!scrubbing) return;
+  scrubbing = null;
+  progress(audio.currentTime);
 }
 
-function initMediaSessionHandlers() {
-  if (!("mediaSession" in navigator)) return;
-  const safeSet = (action, fn) => {
-    try { navigator.mediaSession.setActionHandler(action, fn); } catch {}
+function initProgress() {
+  const preview = e => {
+    const rect = $("progress").getBoundingClientRect();
+    const target = duration() * clamp((e.clientX - rect.left - 12) / (rect.width - 24), 1);
+    progress(target);
+    return target;
   };
-  safeSet("play", () => els.audio.play().catch(() => {}));
-  safeSet("pause", () => els.audio.pause());
-  safeSet("seekbackward", (d) => seekBy(-(d?.seekOffset || SKIP_SECONDS)));
-  safeSet("seekforward", (d) => seekBy(d?.seekOffset || SKIP_SECONDS));
-  safeSet("seekto", (d) => {
-    if (typeof d?.seekTime === "number") seekToPosition(d.seekTime, { playAfter: !els.audio.paused });
-  });
-  safeSet("nexttrack", () => switchToNextEpisode(true));
-  safeSet("previoustrack", () => {
-    const idx = state.orderedEpisodes.findIndex((e) => e.id === state.activeEpisodeId);
-    const prevIdx = (idx - 1 + state.orderedEpisodes.length) % state.orderedEpisodes.length;
-    if (state.orderedEpisodes[prevIdx]) selectEpisodeById(state.orderedEpisodes[prevIdx].id, { autoplay: true });
-  });
+  slider.onpointerdown = e => {
+    if (slider.disabled || !e.isPrimary || e.button !== 0) return;
+    e.preventDefault();
+    slider.setPointerCapture(e.pointerId);
+    scrubbing = e;
+    preview(e);
+  };
+  slider.onpointermove = e => {
+    if (scrubbing?.pointerId === e.pointerId) preview(e);
+  };
+  slider.onpointerup = e => {
+    if (scrubbing?.pointerId !== e.pointerId) return;
+    scrubbing = null;
+    seekToPosition(preview(e));
+  };
+  slider.onpointercancel = slider.onlostpointercapture = cancelDrag;
+  slider.oninput = () => { if (!scrubbing) progress(slider.valueAsNumber); };
+  slider.onchange = () => { if (!scrubbing) seekToPosition(slider.valueAsNumber); };
+  slider.onkeydown = e => {
+    const dir = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+    if (dir) { e.preventDefault(); skip(dir); }
+  };
 }
 
-/* ==========================================================================
-   Event Listeners & Bootstrap
-   ========================================================================== */
+function lockScreen() {
+  if (!session) return;
+  const actions = {
+    play, pause,
+    stop: () => { pause(); seekToPosition(0); },
+    seekbackward: e => skip(-(e.seekOffset || 15)),
+    seekforward: e => skip(e.seekOffset || 15),
+    seekto: e => seekToPosition(e.seekTime),
+    nexttrack: () => step(1),
+    previoustrack: () => step(-1),
+  };
+  for (const [name, handler] of Object.entries(actions)) {
+    try { session.setActionHandler(name, handler); } catch { /* Unsupported action on this browser. */ }
+  }
+}
 
-function bindEvents() {
-  els.btnSortNearest.addEventListener("click", () => {
-    if (state.userLocation) {
-      state.sortMode = "nearest";
-      recalculateDistancesAndSort({ autoSelectNearest: true });
-    } else {
-      requestRealGeolocation({ autoSelectNearest: true });
-    }
-  });
+function step(delta) {
+  const i = ordered.findIndex(e => e.id === episode.id);
+  choose(ordered[(i + delta + ordered.length) % ordered.length]);
+}
 
-  els.btnSortRoute.addEventListener("click", () => {
-    state.sortMode = "route";
-    recalculateDistancesAndSort({ autoSelectNearest: false });
-  });
+function choose(ep, autoplay = seeking?.play ?? !audio.paused) {
+  setPanel(null);
+  if (ep === episode) {
+    if (autoplay && audio.paused) play();
+    return;
+  }
+  ++generation;
+  clearSeek();
+  clearTimeout(idleTimer);
+  stopMotion();
+  contact = scrubbing = null;
+  audio.pause();
+  if (blobUrl) URL.revokeObjectURL(blobUrl);
+  blobUrl = "";
+  blobRequest = null;
+  episode = ep;
+  $("audio-notice").textContent = "";
+  $("language").textContent = label(ep.language, catalog.site?.language, "語音導覽");
+  $("number").textContent = ep.number;
+  $("zh").textContent = ep.zh;
+  $("pt").textContent = ep.pt;
+  $("sign").setAttribute("aria-label", join("選集", ep.number, ep.zh, ep.pt));
+  loadSource(ep.audio_url);
+  if (session && window.MediaMetadata) {
+    session.metadata = new MediaMetadata({
+      title: ep.title,
+      artist: join(catalog.hosts?.host_a?.name, catalog.hosts?.host_b?.name, ep.language),
+      album: join(catalog.site?.title, ep.zh)
+    });
+  }
+  showEpisodes();
+  showTickets();
+  showReading();
+  layout();
+  mediaReady();
+  playback();
+  if (autoplay) play();
+}
 
-  els.btnLocateMe.addEventListener("click", () => {
-    requestRealGeolocation({ autoSelectNearest: true });
-  });
+function mediaReady() {
+  const d = duration();
+  if (d && cues.some(c => c.start_sec >= d || c.end_sec > d)) showReading();
+  for (const p of points) p.jump.hidden = !!d && p.sec > d;
+  applySeek();
+  sync();
+  updatePosition();
+}
 
-  els.btnPlayNearest.addEventListener("click", () => {
-    if (state.orderedEpisodes[0]) {
-      selectEpisodeById(state.orderedEpisodes[0].id, { autoplay: true });
-    }
-  });
+function refresh() {
+  stopMotion();
+  if (!document.hidden) {
+    sync();
+    syncCue(audio.currentTime, true);
+    playback();
+  }
+  watchCue();
+  idle();
+}
 
-  els.btnPlay.addEventListener("click", () => {
-    setAudioNotice("");
-    if (els.audio.paused) {
-      els.audio.play().catch(() => setAudioNotice("無法播放音檔，請確認 MP3 已生成。"));
-    } else {
-      els.audio.pause();
-    }
-  });
-
-  els.btnRewind.addEventListener("click", () => seekBy(-SKIP_SECONDS));
-  els.btnForward.addEventListener("click", () => seekBy(SKIP_SECONDS));
-
-  els.btnSpeed.addEventListener("click", () => {
-    state.speedIndex = (state.speedIndex + 1) % SPEED_OPTIONS.length;
-    const rate = SPEED_OPTIONS[state.speedIndex];
-    els.audio.playbackRate = rate;
-    els.btnSpeed.textContent = `${rate.toFixed(rate === 1.25 ? 2 : 1)}x`;
-    updateMediaSessionPosition();
-  });
-
-  els.btnNextEp.addEventListener("click", () => {
-    switchToNextEpisode(!els.audio.paused);
-  });
-
-  els.btnRotateAd.addEventListener("click", () => {
-    state.adRotationOffset += 1;
-    renderAdSlot(getActiveEpisode());
-  });
-
-  els.slider.addEventListener("input", () => {
-    state.isSeeking = true;
-    const previewTime = Number(els.slider.value);
-    const dur = Number(els.slider.max) || getActiveEpisode()?.duration_sec || 0;
-    updateSliderVisual(previewTime, dur);
-  });
-
-  els.slider.addEventListener("change", () => {
-    const targetTime = Number(els.slider.value);
-    state.isSeeking = false;
-    seekToPosition(targetTime, { playAfter: !els.audio.paused });
-  });
-
-  els.audio.addEventListener("loadedmetadata", () => {
-    const dur = Number.isFinite(els.audio.duration) ? els.audio.duration : getActiveEpisode()?.duration_sec || 0;
-    updateSliderVisual(els.audio.currentTime || 0, dur);
-    updateMediaSessionPosition();
-  });
-
-  els.audio.addEventListener("play", () => {
-    updatePlayButtonUI(true);
-    if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing";
-    syncPoiCards(els.audio.currentTime || 0);
-    updateMediaSessionPosition();
-  });
-
-  els.audio.addEventListener("pause", () => {
-    updatePlayButtonUI(false);
-    if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
-    updateMediaSessionPosition();
-  });
-
-  els.audio.addEventListener("timeupdate", () => {
-    const dur = Number.isFinite(els.audio.duration) && els.audio.duration > 0
-      ? els.audio.duration
-      : getActiveEpisode()?.duration_sec || 0;
-    if (!state.isSeeking) updateSliderVisual(els.audio.currentTime || 0, dur);
-    syncPoiCards(els.audio.currentTime || 0);
-  });
-
-  els.audio.addEventListener("ended", () => {
-    updatePlayButtonUI(false);
-    if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "none";
-  });
-
-  els.audio.addEventListener("error", () => {
-    updatePlayButtonUI(false);
-    setAudioNotice("音檔載入失敗，請確認 web/audio/ 內已生成對應 MP3。");
-  });
+function bind() {
+  initChooser();
+  initReading();
+  initProgress();
+  lockScreen();
+  bindHandle($("stub"), true);
+  bindHandle($("handle"), false);
+  $("stub").onanimationend = () => $("stub").classList.remove("flash");
+  $("sign").onclick = () => setPanel(panel === "chooser" ? null : "chooser");
+  $("close").onclick = () => setPanel(null);
+  $("btn-speed").onclick = rateChange;
+  $("btn-next-ep").onclick = $("more-next").onclick = () => step(1);
+  $("btn-rewind").onclick = () => skip(-15);
+  $("btn-forward").onclick = () => skip(15);
+  $("btn-play").onclick = () => audio.paused ? play() : pause();
+  audio.onloadedmetadata = audio.ondurationchange = mediaReady;
+  audio.onplay = audio.onpause = audio.onended = playback;
+  audio.onplaying = watchCue;
+  audio.onseeked = finishSeek;
+  audio.ontimeupdate = () => sync(true);
+  audio.onerror = sourceFailed;
+  document.addEventListener("visibilitychange", refresh);
+  window.addEventListener("pageshow", refresh);
+  window.addEventListener("resize", layout);
+  window.visualViewport?.addEventListener("resize", layout);
+  if (window.ResizeObserver) new ResizeObserver(layout).observe($("stage"));
 }
 
 async function init() {
-  bindEvents();
-  initMediaSessionHandlers();
-
-  if (window.location.protocol === "file:") {
-    showStatusError(
-      "請透過本機 HTTP 伺服器開啟此頁面",
-      "瀏覽器禁止直接以 file:// 讀取 JSON。請執行以下指令後開啟 http://127.0.0.1:4173：",
-      "python -m http.server 4173 --bind 127.0.0.1 -d web"
-    );
+  // Reuse the inline tile ornament without requesting a domain-root favicon.
+  const mark = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 24 24" color="#1E4E79">' +
+    $("petal").outerHTML + $("flower").outerHTML + '</svg>';
+  $("site-icon").href = URL.createObjectURL(new Blob([mark], { type: "image/svg+xml" }));
+  try {
+    const response = await fetch("./data/episodes.json", { cache: "no-cache" });
+    if (!response.ok) throw Error("catalog");
+    catalog = await response.json();
+    catalog.episodes = list(catalog.episodes).filter(ep => clean(ep.id) && clean(ep.audio_url)).map((ep, i) => {
+      const number = label(ep.number, "第 " + (i + 1) + " 集");
+      const zh = label(ep.street_sign_zh, ep.attraction_name, ep.location?.name, ep.route_tag, ep.title, number);
+      return { ...ep, number, zh, pt: clean(ep.street_sign_pt), title: label(ep.title, zh),
+        order: finite(ep.order) ? ep.order : i + 1 };
+    }).sort((a,b) => a.order - b.order);
+    if (!catalog.episodes.length) throw Error("empty");
+  } catch {
+    $("status-panel").textContent = "未能載入導覽，請檢查網絡後重新整理。";
     return;
   }
-
+  bind();
+  $("status-panel").hidden = true;
+  app.hidden = false;
+  choose(catalog.episodes[0], false);
+  // Optional events must never delay audio or replace an open ticket.
   try {
-    const [epResp, evtResp] = await Promise.all([
-      fetch(EPISODES_URL, { cache: "no-cache" }),
-      fetch(EVENTS_URL, { cache: "no-cache" }).catch(() => null),
-    ]);
-
-    if (!epResp.ok) throw new Error(`HTTP ${epResp.status}`);
-    const catalog = await epResp.json();
-    if (!catalog || !Array.isArray(catalog.episodes) || catalog.episodes.length === 0) {
-      throw new Error("episodes.json 內沒有可用的導覽集數資料");
-    }
-
-    state.catalog = catalog;
-    state.rawEpisodes = catalog.episodes;
-    state.orderedEpisodes = [...catalog.episodes].sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
-
-    if (evtResp && evtResp.ok) {
-      state.eventsData = await evtResp.json().catch(() => null);
-    }
-
-    if (catalog.site?.title) {
-      els.siteTitle.textContent = catalog.site.title;
-      document.title = `${catalog.site.title}｜${catalog.site.subtitle || "AI 導覽"}`;
-    }
-    if (catalog.site?.subtitle) els.siteSubtitle.textContent = catalog.site.subtitle;
-    if (catalog.site?.language) els.siteLangBadge.textContent = catalog.site.language;
-    if (catalog.site?.source_url) els.sourceLink.href = catalog.site.source_url;
-    if (catalog.site?.source_name) els.sourceLink.textContent = catalog.site.source_name;
-
-    renderSimulatorChips();
-    els.statusPanel.hidden = true;
-    els.appMain.hidden = false;
-
-    selectEpisodeById(state.orderedEpisodes[0].id, { autoplay: false });
-  } catch (err) {
-    showStatusError(
-      "無法載入導覽資料（./data/episodes.json）",
-      `讀取失敗（${err.message}）。請確認已執行語音管線並使用 HTTP 伺服器預覽：`,
-      "python pipeline/run_all.py --mode seed && python -m http.server 4173 --bind 127.0.0.1 -d web"
-    );
+    const result = await fetch("./data/events.json", { cache: "no-cache" });
+    if (result.ok) events = list((await result.json()).events);
+  } catch { return; }
+  if (events.length) {
+    showEvents();
+    layout();
   }
 }
 
