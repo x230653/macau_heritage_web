@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Step 03: Synthesize dual-host Mandarin audio with incremental hash caching,
-output web/audio/{ep_id}.mp3, and write web/data/episodes.json (with GPS, ads, & events).
+"""Step 03: Synthesize dual-host Mandarin audio with content-hash incremental caching,
+export web/audio/{ep_id}.mp3, and output UX_SPEC-compliant web/data/episodes.json
+(including street_sign_zh, street_sign_pt, walking_minutes, highlight_quote,
+synchronized transcript, cards[].trigger_sec, GPS, sim_locations, and ads).
 """
 
 from __future__ import annotations
@@ -50,7 +52,6 @@ VOICE_CONFIG: dict[str, dict[str, str]] = {
     },
 }
 
-# Configurable commercial ad / partner offer inventory for the mid-screen Ad Slot
 AD_SLOTS: list[dict[str, Any]] = [
     {
         "id": "ad-south-coffee",
@@ -80,7 +81,7 @@ AD_SLOTS: list[dict[str, Any]] = [
         "id": "ad-heights-dining",
         "type": "offer",
         "zones": ["heights"],
-        "sponsor_label": "精選合作 · 松山 / 塔石片區",
+        "sponsor_label": "精選合作 · 白鴿巢 / 松山片區",
         "badge": "日落特調",
         "title": "松山文創咖啡館 × 葡國菜晚間訂位",
         "subtitle": "東望洋看完日落下山剛好吃晚餐！精選塔石周邊人氣土生葡菜與文創小店。",
@@ -95,18 +96,17 @@ AD_SLOTS: list[dict[str, Any]] = [
         "sponsor_label": "品牌廣告位 · 招商合作示範",
         "badge": "黃金曝光位",
         "title": "你的澳門門店、餐廳或展覽，也能出現在這裡！",
-        "subtitle": "依旅客即時 GPS 所在景點精準推送周邊優惠券、體驗票券或品牌橫幅（亦支援嵌入 Google AdSense）。",
+        "subtitle": "依旅客即時 GPS 所在景點精準推送周邊優惠券、體驗票券或品牌資訊。",
         "promo_code": "",
         "cta_label": "查看官方旅遊資訊",
         "cta_url": MGTO_URL,
     },
 ]
 
-# Preset Macao coordinates for 1-click Smart Proximity Sorting test when away from Macao
 SIM_LOCATIONS: list[dict[str, Any]] = [
-    {"id": "sim-stpauls", "label": "大三巴牌坊口", "lat": 22.1972, "lng": 113.5409},
     {"id": "sim-ama", "label": "媽閣廟前地", "lat": 22.1860, "lng": 113.5310},
     {"id": "sim-senado", "label": "議事亭噴水池", "lat": 22.1936, "lng": 113.5396},
+    {"id": "sim-stpauls", "label": "大三巴牌坊口", "lat": 22.1972, "lng": 113.5409},
     {"id": "sim-guia", "label": "松山纜車站", "lat": 22.1975, "lng": 113.5488},
 ]
 
@@ -168,8 +168,18 @@ def ensure_ffmpeg_available() -> None:
     print(f"[03_synthesize_audio] Using ffmpeg: {ffmpeg_path}")
 
 
-def compute_dialogue_hash(dialogue: list[dict[str, Any]]) -> str:
-    payload = json.dumps({"voices": VOICE_CONFIG, "dialogue": dialogue}, ensure_ascii=False, sort_keys=True)
+def compute_content_hash(dialogue: list[dict[str, Any]]) -> str:
+    """Compute stable SHA-256 content hash over dialogue text + voice/audio settings."""
+    payload = json.dumps(
+        {
+            "voices": VOICE_CONFIG,
+            "pause_ms": PAUSE_MS,
+            "bitrate": MP3_BITRATE,
+            "dialogue": dialogue,
+        },
+        ensure_ascii=False,
+        sort_keys=True,
+    )
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
 
@@ -199,6 +209,23 @@ def gentle_normalize(audio: Any) -> Any:
     return audio.apply_gain(gain)
 
 
+def is_valid_cached_transcript(cached_transcript: Any, expected_len: int) -> bool:
+    if not isinstance(cached_transcript, list) or len(cached_transcript) != expected_len:
+        return False
+    prev_end = 0.0
+    for item in cached_transcript:
+        if not isinstance(item, dict):
+            return False
+        s = item.get("start_sec")
+        e = item.get("end_sec")
+        if not isinstance(s, (int, float)) or not isinstance(e, (int, float)):
+            return False
+        if s < prev_end or e <= s or not str(item.get("text") or "").strip():
+            return False
+        prev_end = float(e)
+    return True
+
+
 async def build_or_reuse_episode(
     script: dict[str, Any],
     cache: dict[str, Any],
@@ -206,34 +233,37 @@ async def build_or_reuse_episode(
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     ep_id = script["id"]
     dialogue: list[dict[str, Any]] = script["dialogue"]
-    dialogue_hash = compute_dialogue_hash(dialogue)
+    content_hash = compute_content_hash(dialogue)
     output_mp3 = AUDIO_DIR / f"{ep_id}.mp3"
 
     cached = cache.get(ep_id)
     if (
         not force
         and cached
-        and cached.get("hash") == dialogue_hash
+        and cached.get("hash") == content_hash
         and output_mp3.is_file()
         and output_mp3.stat().st_size > 1024
-        and isinstance(cached.get("line_starts"), list)
-        and len(cached["line_starts"]) == len(dialogue)
+        and is_valid_cached_transcript(cached.get("transcript"), len(dialogue))
     ):
         duration_sec = float(cached["duration_sec"])
-        line_starts: list[float] = cached["line_starts"]
-        print(f"[03_synthesize_audio] Cache HIT for {ep_id} ({duration_sec:.2f}s) — skipped TTS.")
+        transcript: list[dict[str, Any]] = cached["transcript"]
+        print(
+            f"[03_synthesize_audio] Cache HIT for {ep_id} "
+            f"(hash={content_hash}, {duration_sec:.2f}s, {len(transcript)} cues) — reused MP3 & timeline."
+        )
     else:
         print(f"[03_synthesize_audio] Synthesizing {ep_id}: {script['title']} ({len(dialogue)} lines)")
         AUDIO_DIR.mkdir(parents=True, exist_ok=True)
         pause_segment = AudioSegment.silent(duration=PAUSE_MS)
         combined = AudioSegment.empty()
         cursor_ms = 0
-        line_starts = []
+        transcript = []
 
         with tempfile.TemporaryDirectory(prefix=f"macao_{ep_id}_") as tmp_dir:
             tmp_path = Path(tmp_dir)
             for idx, turn in enumerate(dialogue):
-                cfg = VOICE_CONFIG[turn["speaker"]]
+                speaker = turn["speaker"]
+                cfg = VOICE_CONFIG[speaker]
                 text = str(turn["text"]).strip()
                 line_mp3 = tmp_path / f"{ep_id}_{idx:03d}.mp3"
                 await synthesize_line(text=text, voice=cfg["voice"], rate=cfg["rate"], out_file=line_mp3)
@@ -241,7 +271,17 @@ async def build_or_reuse_episode(
                 segment = AudioSegment.from_file(str(line_mp3), format="mp3")
                 start_ms = cursor_ms
                 end_ms = start_ms + len(segment)
-                line_starts.append(round(start_ms / 1000.0, 2))
+
+                transcript.append(
+                    {
+                        "index": idx,
+                        "speaker": speaker,
+                        "speaker_name": cfg["name"],
+                        "text": text,
+                        "start_sec": round(start_ms / 1000.0, 2),
+                        "end_sec": round(end_ms / 1000.0, 2),
+                    }
+                )
 
                 combined += segment
                 if idx < len(dialogue) - 1:
@@ -253,20 +293,28 @@ async def build_or_reuse_episode(
         normalized = gentle_normalize(combined)
         normalized.export(str(output_mp3), format="mp3", bitrate=MP3_BITRATE)
         duration_sec = round(len(normalized) / 1000.0, 2)
+        # Ensure final cue end_sec never exceeds duration_sec due to rounding
+        if transcript and transcript[-1]["end_sec"] > duration_sec:
+            transcript[-1]["end_sec"] = duration_sec
+
         file_kb = round(output_mp3.stat().st_size / 1024.0, 1)
-        print(f"[03_synthesize_audio] Exported {output_mp3.relative_to(PROJECT_ROOT)} ({duration_sec:.2f}s, {file_kb} KB)")
+        print(
+            f"[03_synthesize_audio] Exported {output_mp3.relative_to(PROJECT_ROOT)} "
+            f"({duration_sec:.2f}s, {file_kb} KB, hash={content_hash})"
+        )
 
         cache[ep_id] = {
-            "hash": dialogue_hash,
+            "hash": content_hash,
             "duration_sec": duration_sec,
-            "line_starts": line_starts,
+            "line_starts": [c["start_sec"] for c in transcript],
+            "transcript": transcript,
         }
 
     cards_out: list[dict[str, Any]] = []
-    max_idx = max(0, len(line_starts) - 1)
+    max_idx = max(0, len(transcript) - 1)
     for card in script.get("cards", []):
         trig_idx = max(0, min(max_idx, int(card.get("trigger_index", 0))))
-        trig_sec = line_starts[trig_idx] if line_starts else 0.0
+        trig_sec = transcript[trig_idx]["start_sec"] if transcript else 0.0
         cards_out.append(
             {
                 "id": card["id"],
@@ -288,6 +336,10 @@ async def build_or_reuse_episode(
         "number": script.get("number", ep_id.upper()),
         "route_tag": script.get("route_tag", "澳門世遺"),
         "attraction_name": script.get("attraction_name", script["title"]),
+        "street_sign_zh": script.get("street_sign_zh", ""),
+        "street_sign_pt": script.get("street_sign_pt", ""),
+        "walking_minutes": int(script["walking_minutes"]) if script.get("walking_minutes") else None,
+        "highlight_quote": script.get("highlight_quote", ""),
         "ad_zone": script.get("ad_zone", "central"),
         "topics": script.get("topics", []),
         "title": script["title"],
@@ -297,26 +349,51 @@ async def build_or_reuse_episode(
         "audio_url": f"./audio/{ep_id}.mp3",
         "location": script["location"],
         "related_event_ids": script.get("related_event_ids", []),
+        "transcript": transcript,
         "cards": cards_out,
     }
     return ep_entry, cache
 
 
+def normalize_only_arg(raw_only: list[str] | None) -> set[str] | None:
+    if not raw_only:
+        return None
+    result: set[str] = set()
+    for token in raw_only:
+        for part in token.split(","):
+            cleaned = part.strip()
+            if cleaned:
+                result.add(cleaned)
+    return result or None
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Synthesize incremental Mandarin podcast MP3s and episodes.json.")
-    parser.add_argument("--only", default=None, help="Optional single episode id (e.g. ep01).")
-    parser.add_argument("--force", action="store_true", help="Force re-synthesis even when cache hash matches.")
+    parser.add_argument(
+        "--only",
+        nargs="+",
+        default=None,
+        help="Optional episode IDs to synthesize (e.g. --only ep01 ep04).",
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Force re-synthesis even when content hash matches.",
+    )
     return parser.parse_args()
 
 
-async def run_async(only_ep: str | None, force: bool) -> None:
+async def run_async(only_eps: set[str] | None, force: bool) -> None:
     ensure_ffmpeg_available()
 
     script_files = sorted(SCRIPTS_DIR.glob("ep*.json"))
-    if only_ep:
-        script_files = [p for p in script_files if p.stem == only_ep]
+    if only_eps:
+        script_files = [p for p in script_files if p.stem in only_eps]
     if not script_files:
-        raise SystemExit(f"[03_synthesize_audio] No matching scripts found in {SCRIPTS_DIR}")
+        raise SystemExit(
+            f"[03_synthesize_audio] No matching scripts found in {SCRIPTS_DIR}"
+            + (f" for --only {sorted(only_eps)}" if only_eps else "")
+        )
 
     cache: dict[str, Any] = {}
     if BUILD_CACHE_PATH.exists():
@@ -326,7 +403,7 @@ async def run_async(only_ep: str | None, force: bool) -> None:
             cache = {}
 
     existing_by_id: dict[str, dict[str, Any]] = {}
-    if only_ep and EPISODES_JSON_PATH.exists():
+    if only_eps and EPISODES_JSON_PATH.exists():
         try:
             old_data = json.loads(EPISODES_JSON_PATH.read_text(encoding="utf-8"))
             for ep in old_data.get("episodes", []):
@@ -345,7 +422,7 @@ async def run_async(only_ep: str | None, force: bool) -> None:
     catalog = {
         "site": {
             "title": "澳門世遺漫步 Podcast",
-            "subtitle": "AI 雙人普通話 · 景點八卦與冷知識導覽",
+            "subtitle": "AI 雙人普通話漫步導覽",
             "language": "普通話",
             "source_name": "澳門特別行政區政府旅遊局（MGTO）",
             "source_url": MGTO_URL,
@@ -378,7 +455,7 @@ async def run_async(only_ep: str | None, force: bool) -> None:
 
 def main() -> None:
     args = parse_args()
-    asyncio.run(run_async(args.only, args.force))
+    asyncio.run(run_async(normalize_only_arg(args.only), args.force))
 
 
 if __name__ == "__main__":

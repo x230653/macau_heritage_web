@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Run the full self-updating Macao Heritage Podcast pipeline:
-01 (heritage) -> 01b (live events) -> 02 (6 gossip/trivia scripts) -> 03 (incremental TTS).
+"""Run the Macao Historic Centre World Heritage Podcast pipeline:
+01 (30 UNESCO sites) -> 02 (6 walking route scripts) -> 03 (incremental hash TTS & episodes.json).
 """
 
 from __future__ import annotations
@@ -21,32 +21,52 @@ def run_step(script_name: str, extra_args: list[str] | None = None) -> None:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="One-click runner for Macao Heritage Podcast pipeline.")
-    parser.add_argument("--mode", choices=["seed", "llm"], default="seed")
-    parser.add_argument("--only", default=None, help="Optional single episode id (e.g. ep01).")
-    parser.add_argument("--force", action="store_true", help="Force re-synthesizing MP3s ignoring cache.")
+    parser = argparse.ArgumentParser(
+        description="One-click runner for Macao Historic Centre Podcast pipeline."
+    )
+    parser.add_argument(
+        "--mode",
+        choices=["seed", "llm"],
+        default="seed",
+        help="Script generation mode passed to step 02 (default: seed).",
+    )
+    parser.add_argument(
+        "--only",
+        nargs="+",
+        default=None,
+        help="Optional episode IDs (e.g. --only ep01 ep04) for targeted runs.",
+    )
+    parser.add_argument(
+        "--skip-existing",
+        action="store_true",
+        help="Passed to step 02: do not overwrite existing data/scripts/epXX.json.",
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Passed to step 03: force MP3 re-synthesis ignoring content-hash cache.",
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
 
-    # Step 01: Fetch heritage attractions (with 9-site fallback)
+    # Step 01: Fetch complete 30 UNESCO World Heritage sites (22 buildings + 8 squares)
     run_step("01_fetch_heritage.py")
 
-    # Step 01b: Fetch latest Macao events (outputs data/raw_events.json & web/data/events.json)
-    run_step("01b_fetch_events.py")
-
-    # Step 02: Generate 6 trivia/gossip/event-enriched scripts
+    # Step 02: Generate 6 walking route scripts (with UX_SPEC fields & anti-hallucination checks)
     step02_args = ["--mode", args.mode]
     if args.only:
-        step02_args += ["--only", args.only]
+        step02_args += ["--only", *args.only]
+    if args.skip_existing:
+        step02_args.append("--skip-existing")
     run_step("02_generate_scripts.py", step02_args)
 
-    # Step 03: Synthesize MP3 audio incrementally & build web/data/episodes.json
+    # Step 03: Synthesize MP3s incrementally via content-hash cache & export web/data/episodes.json
     step03_args: list[str] = []
     if args.only:
-        step03_args += ["--only", args.only]
+        step03_args += ["--only", *args.only]
     if args.force:
         step03_args.append("--force")
     run_step("03_synthesize_audio.py", step03_args)

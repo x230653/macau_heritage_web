@@ -1,141 +1,671 @@
 {
   "source_name": "澳門特別行政區政府旅遊局（MGTO）",
   "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage",
-  "fetched_at": "2026-12-29T10:42:03+08:00",
-  "used_fallback": false,
+  "fetched_at": "2026-12-29T15:40:19+08:00",
+  "used_fallback": true,
   "fallback_reason": null,
-  "count": 9,
+  "stats": {
+    "total": 30,
+    "buildings": 22,
+    "squares": 8,
+    "matched_from_live_index": 29,
+    "detail_pages_fetched": 12
+  },
   "attractions": [
     {
       "id": "a-ma-temple",
       "name": "媽閣廟",
+      "aliases": [
+        "媽祖閣"
+      ],
+      "category": "building",
       "english_name": "A-Ma Temple",
-      "route_group": "south",
+      "portuguese_name": "Templo de A-Má",
+      "route_ep": "ep01",
+      "lat": 22.1862,
+      "lng": 113.5312,
       "summary": "媽閣廟是澳門現存廟宇中有實物可考的最古老的廟宇，也是澳門文物中原建築物保存至今時間最長的。該廟包括「神山第一」殿、正覺禪林、弘仁殿、觀音閣等建築物。早期稱娘媽廟、天妃廟或海覺寺；後定名「媽祖閣」，華人俗稱「媽閣廟」。 線上虛擬實景(VR)",
       "highlights": [
-        "洋船石浮雕",
-        "弘仁殿與觀音閣",
-        "背山面海的古樹石階"
+        "明代洋船石刻",
+        "正覺禪林與弘仁殿",
+        "古榕樹與盤香煙霧"
       ],
       "address": "澳門媽閣廟前地",
       "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%AA%BD%E9%96%A3%E5%BB%9F",
-      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/a-ma-temple"
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/a-ma-temple",
+      "live_detail_summary": "1874年建成，原稱摩爾兵營，俗稱水師廠，由一位意大利人卡蘇杜（Cassuto）設計，是當時由印度來澳的警察的營地，可駐二百多名官兵。 線上虛擬實景(VR)"
+    },
+    {
+      "id": "barra-square",
+      "name": "媽閣廟前地",
+      "aliases": [],
+      "category": "square",
+      "english_name": "Barra Square",
+      "portuguese_name": "Largo do Pagode da Barra",
+      "route_ep": "ep01",
+      "lat": 22.186,
+      "lng": 113.5308,
+      "summary": "媽閣廟前地位於著名的媽閣廟前，頻臨內港，前地由著名的葡萄牙小石磚鋪設而成，主要有土紅及深灰兩種顏色。石磚鋪設成波浪形態，配合臨近江流，整體感覺渾然天成，極富海岸城市風情。 線上虛擬實景(VR)",
+      "highlights": [
+        "波浪紋葡式碎石地磚",
+        "昔日漁港與內港海岸線",
+        "媽祖誕戲棚慶典場地"
+      ],
+      "address": "澳門媽閣廟前地",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%AA%BD%E9%96%A3%E5%BB%9F%E5%89%8D%E5%9C%B0",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/barra-square",
+      "live_detail_summary": "大堂是澳門天主教最重要的教堂之—，歷史悠久，大堂前地相傳是澳門首場彌撒的舉行地， 無論從宗教還是歷史角度 ，大堂本身及周圍的建築物均具有甚高的價值。 線上虛擬實景(VR)"
+    },
+    {
+      "id": "moorish-barracks",
+      "name": "港務局大樓",
+      "aliases": [
+        "嚤囉兵營"
+      ],
+      "category": "building",
+      "english_name": "Moorish Barracks",
+      "portuguese_name": "Quartel dos Mouros",
+      "route_ep": "ep01",
+      "lat": 22.1877,
+      "lng": 113.5326,
+      "summary": "建於1874年，由意大利建築師卡蘇托設計，原為駐守澳門的印度警隊兵營，現為海事及水務局辦公地。鵝黃色建築結合阿拉伯伊斯蘭拱券與寬闊外廊，充滿異國情調。",
+      "highlights": [
+        "鵝黃與白色伊斯蘭尖拱外廊",
+        "花崗岩高台基座",
+        "澳門罕見的印度摩爾式建築"
+      ],
+      "address": "澳門媽閣斜巷",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E6%B8%AF%E5%8B%99%E5%B1%80%E5%A4%A7%E6%A8%93",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage"
+    },
+    {
+      "id": "lilau-square",
+      "name": "亞婆井前地",
+      "aliases": [],
+      "category": "square",
+      "english_name": "Lilau Square",
+      "portuguese_name": "Largo do Lilau",
+      "route_ep": "ep01",
+      "lat": 22.1886,
+      "lng": 113.5343,
+      "summary": "亞婆井的葡文意思是「山泉」（lilau），這裏以前是澳門主要的水源，又靠近內港，是葡人在澳門最早的聚居點之一。澳門葡人民謠說︰喝了亞婆井水，忘不掉澳門；要麼在澳門成家，要麼遠別重來。 線上虛擬實景(VR)",
+      "highlights": [
+        "百年大榕樹蔭",
+        "南歐粉彩老宅立面",
+        "「飲過亞婆井水」在地民諺"
+      ],
+      "address": "澳門亞婆井前地",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E4%BA%9E%E5%A9%86%E4%BA%95%E5%89%8D%E5%9C%B0",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/lilau-square",
+      "live_detail_summary": "鄭家大屋約建於1869年前，是中國近代著名思想家鄭觀應的故居，是一院落式大宅。建築雖主要以中國形制構建，但卻處處體現中西結合之特色，中式建築手法主要表現於屋頂、樑架結構、內院中多樣的窗戶，還有趟攏門等；而受西方或外國影響的則印證於一些室內天花的處理、門楣窗楣的式樣、檐口線，以及外牆之抹灰。 線上虛擬..."
     },
     {
       "id": "mandarins-house",
       "name": "鄭家大屋",
+      "aliases": [],
+      "category": "building",
       "english_name": "Mandarin's House",
-      "route_group": "south",
+      "portuguese_name": "Casa do Mandarim",
+      "route_ep": "ep02",
+      "lat": 22.189,
+      "lng": 113.5342,
       "summary": "鄭家大屋約建於1869年前，是中國近代著名思想家鄭觀應的故居，是一院落式大宅。建築雖主要以中國形制構建，但卻處處體現中西結合之特色，中式建築手法主要表現於屋頂、樑架結構、內院中多樣的窗戶，還有趟攏門等；而受西方或外國影響的則印證於一些室內天花的處理、門楣窗楣的式樣、檐口線，以及外牆之抹灰。 線上虛擬...",
       "highlights": [
         "余慶堂與積善堂",
         "中西合璧蠔殼窗與灰塑",
-        "《盛世危言》歷史背景"
+        "《盛世危言》誕生地"
       ],
       "address": "澳門龍頭左巷10號",
       "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E9%84%AD%E5%AE%B6%E5%A4%A7%E5%B1%8B",
-      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/mandarins-house"
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/mandarins-house",
+      "live_detail_summary": "創建於16世紀中葉，是澳門三大古教堂之一。目前的規模形成於1846年。華人稱之為「風順堂」，有祈求「風調雨順」之意。教堂所在的地區昔日是高尚住宅區，所以教堂建築也顯得美侖美奐，教堂外觀的特徵是在歐洲古典式的基礎上帶有巴洛克風格。"
     },
     {
       "id": "st-lawrences-church",
       "name": "聖老楞佐堂",
+      "aliases": [
+        "風順堂"
+      ],
+      "category": "building",
       "english_name": "St. Lawrence's Church",
-      "route_group": "south",
+      "portuguese_name": "Igreja de São Lourenço",
+      "route_ep": "ep02",
+      "lat": 22.1905,
+      "lng": 113.5366,
       "summary": "創建於16世紀中葉，是澳門三大古教堂之一。目前的規模形成於1846年。華人稱之為「風順堂」，有祈求「風調雨順」之意。教堂所在的地區昔日是高尚住宅區，所以教堂建築也顯得美侖美奐，教堂外觀的特徵是在歐洲古典式的基礎上帶有巴洛克風格。",
       "highlights": [
-        "雙鐘樓鵝黃立面",
-        "高台對稱石階與庭院",
-        "教堂內精緻彩色玻璃與木拱頂"
+        "對稱雙石階與高台棕櫚庭院",
+        "鵝黃色雙鐘樓立面",
+        "彩繪玻璃與華麗木拱頂"
       ],
       "address": "澳門風順堂街",
       "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E8%81%96%E8%80%81%E6%A5%9E%E4%BD%90%E5%A0%82",
-      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/st-lawrences-church"
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/st-lawrences-church",
+      "live_detail_summary": "聖若瑟修院於1728年由耶穌會士創辦，在二百多年的辦學過程中，修院培養了許多中國和東南亞各地的教會人才，被老一輩的澳門人稱為澳門天主教的「少林寺」。與修院毗連的聖若瑟修院聖堂於1758年落成，本地人稱它為「三巴仔」，具有巴洛克建築風格特色。"
+    },
+    {
+      "id": "st-josephs-seminary-and-church",
+      "name": "聖若瑟修院及聖堂",
+      "aliases": [
+        "聖若瑟修院聖堂",
+        "三巴仔"
+      ],
+      "category": "building",
+      "english_name": "St. Joseph's Seminary and Church",
+      "portuguese_name": "Seminário e Igreja de São José",
+      "route_ep": "ep02",
+      "lat": 22.1917,
+      "lng": 113.5372,
+      "summary": "聖若瑟修院於1728年由耶穌會士創辦，在二百多年的辦學過程中，修院培養了許多中國和東南亞各地的教會人才，被老一輩的澳門人稱為澳門天主教的「少林寺」。與修院毗連的聖若瑟修院聖堂於1758年落成，本地人稱它為「三巴仔」，具有巴洛克建築風格特色。",
+      "highlights": [
+        "巴洛克弧形山花立面",
+        "19米高羅馬式大穹頂",
+        "聖方濟各‧沙勿略手骨聖髑"
+      ],
+      "address": "澳門三巴仔橫街",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E8%81%96%E8%8B%A5%E7%91%9F%E4%BF%AE%E9%99%A2%E5%8F%8A%E8%81%96%E5%A0%82",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/st-josephs-seminary-and-church",
+      "live_detail_summary": "崗頂前地古稱磨盤山，該地段雖然不大，但自然環境清幽典雅，人文宗教景觀薈萃，著名的建築物有聖奧斯定教堂、崗頂劇院、聖若瑟修院、何東圖書館等，加上由碎石鋪成的波浪圖案路面，散發着濃郁的歐陸情調。 線上虛擬實景(VR)"
     },
     {
       "id": "st-augustines-square",
       "name": "崗頂前地",
+      "aliases": [],
+      "category": "square",
       "english_name": "St. Augustine's Square",
-      "route_group": "south",
+      "portuguese_name": "Largo de Santo Agostinho",
+      "route_ep": "ep03",
+      "lat": 22.1924,
+      "lng": 113.5378,
       "summary": "崗頂前地古稱磨盤山，該地段雖然不大，但自然環境清幽典雅，人文宗教景觀薈萃，著名的建築物有聖奧斯定教堂、崗頂劇院、聖若瑟修院、何東圖書館等，加上由碎石鋪成的波浪圖案路面，散發着濃郁的歐陸情調。 線上虛擬實景(VR)",
       "highlights": [
-        "中國第一座西式劇院——崗頂劇院",
-        "薄荷綠外牆的何東圖書館",
-        "黑白葡式碎石廣場"
+        "四座世遺環繞的碎石廣場",
+        "老樹林蔭與復古路燈長椅",
+        "遠離喧囂的文藝散步角落"
       ],
       "address": "澳門崗頂前地",
       "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%B4%97%E9%A0%82%E5%89%8D%E5%9C%B0",
-      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/st-augustines-square"
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/st-augustines-square",
+      "live_detail_summary": "原稱伯多祿五世劇院，建於1860年，但當時只建成主體部分，至1873年才加建具新古典主義建築特色的正立面。它是中國第一所西式劇院，供戲劇及音樂會演出之用，也是當年葡人社群舉行重要活動的場所。 線上虛擬實景(VR)"
+    },
+    {
+      "id": "dom-pedro-v-theatre",
+      "name": "崗頂劇院",
+      "aliases": [
+        "伯多祿五世劇院"
+      ],
+      "category": "building",
+      "english_name": "Dom Pedro V Theatre",
+      "portuguese_name": "Teatro Dom Pedro V",
+      "route_ep": "ep03",
+      "lat": 22.1925,
+      "lng": 113.5375,
+      "summary": "崗頂前地古稱磨盤山，該地段雖然不大，但自然環境清幽典雅，人文宗教景觀薈萃，著名的建築物有聖奧斯定教堂、崗頂劇院、聖若瑟修院、何東圖書館等，加上由碎石鋪成的波浪圖案路面，散發着濃郁的歐陸情調。 線上虛擬實景(VR)",
+      "highlights": [
+        "中國第一座西式劇院",
+        "薄荷綠新古典羅馬柱立面",
+        "復古紅絨座椅與鏡廳舞廳"
+      ],
+      "address": "澳門崗頂前地",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%B4%97%E9%A0%82%E5%8A%87%E9%99%A2",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/st-augustines-square",
+      "live_detail_summary": "原稱伯多祿五世劇院，建於1860年，但當時只建成主體部分，至1873年才加建具新古典主義建築特色的正立面。它是中國第一所西式劇院，供戲劇及音樂會演出之用，也是當年葡人社群舉行重要活動的場所。 線上虛擬實景(VR)"
+    },
+    {
+      "id": "sir-robert-ho-tung-library",
+      "name": "何東圖書館",
+      "aliases": [
+        "何東圖書館大樓"
+      ],
+      "category": "building",
+      "english_name": "Sir Robert Ho Tung Library",
+      "portuguese_name": "Biblioteca Sir Robert Ho Tung",
+      "route_ep": "ep03",
+      "lat": 22.1922,
+      "lng": 113.5376,
+      "summary": "崗頂前地古稱磨盤山，該地段雖然不大，但自然環境清幽典雅，人文宗教景觀薈萃，著名的建築物有聖奧斯定教堂、崗頂劇院、聖若瑟修院、何東圖書館等，加上由碎石鋪成的波浪圖案路面，散發着濃郁的歐陸情調。 線上虛擬實景(VR)",
+      "highlights": [
+        "鵝黃色歐陸別墅拱廊",
+        "隱藏版靜謐後花園",
+        "古籍藏書室與現代閱讀空間"
+      ],
+      "address": "澳門崗頂前地3號",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E4%BD%95%E6%9D%B1%E5%9C%96%E6%9B%B8%E9%A4%A8",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/st-augustines-square",
+      "live_detail_summary": "原稱伯多祿五世劇院，建於1860年，但當時只建成主體部分，至1873年才加建具新古典主義建築特色的正立面。它是中國第一所西式劇院，供戲劇及音樂會演出之用，也是當年葡人社群舉行重要活動的場所。 線上虛擬實景(VR)"
+    },
+    {
+      "id": "st-augustines-church",
+      "name": "聖奧斯定教堂",
+      "aliases": [
+        "龍嵩廟"
+      ],
+      "category": "building",
+      "english_name": "St. Augustine's Church",
+      "portuguese_name": "Igreja de Santo Agostinho",
+      "route_ep": "ep03",
+      "lat": 22.1926,
+      "lng": 113.5381,
+      "summary": "崗頂前地古稱磨盤山，該地段雖然不大，但自然環境清幽典雅，人文宗教景觀薈萃，著名的建築物有聖奧斯定教堂、崗頂劇院、聖若瑟修院、何東圖書館等，加上由碎石鋪成的波浪圖案路面，散發着濃郁的歐陸情調。 線上虛擬實景(VR)",
+      "highlights": [
+        "「龍嵩廟」趣味地名典故",
+        "淡黃與白色石柱立面",
+        "苦難耶穌聖像祭壇"
+      ],
+      "address": "澳門崗頂前地2號",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E8%81%96%E5%A5%A7%E6%96%AF%E5%AE%9A%E6%95%99%E5%A0%82",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/st-augustines-square",
+      "live_detail_summary": "原稱伯多祿五世劇院，建於1860年，但當時只建成主體部分，至1873年才加建具新古典主義建築特色的正立面。它是中國第一所西式劇院，供戲劇及音樂會演出之用，也是當年葡人社群舉行重要活動的場所。 線上虛擬實景(VR)"
     },
     {
       "id": "senado-square",
       "name": "議事亭前地",
+      "aliases": [
+        "噴水池"
+      ],
+      "category": "square",
       "english_name": "Senado Square",
-      "route_group": "central",
+      "portuguese_name": "Largo do Senado",
+      "route_ep": "ep04",
+      "lat": 22.1935,
+      "lng": 113.5398,
       "summary": "本地居民又稱此地為「噴水池」。開埠至今議事亭前地一直是澳門的市中心，兩側建築建於19世紀末20世紀初。1993年，前地一帶鋪設黑白色碎石地面，並砌成波浪形圖案，襯托周圍顏色鮮艷的文物建築，互相輝映，使前地一帶顯出濃濃的南歐風情。 線上虛擬實景(VR)",
       "highlights": [
-        "標誌性波浪形葡式碎石路",
-        "仁慈堂白色拱廊",
-        "市政署大樓青花瓷磚壁畫"
+        "黑白波浪葡式碎石地磚",
+        "南歐粉彩騎樓建築群",
+        "節慶燈飾與市民聚集地"
       ],
       "address": "澳門議事亭前地",
       "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E8%AD%B0%E4%BA%8B%E4%BA%AD%E5%89%8D%E5%9C%B0",
-      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/senado-square"
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/senado-square",
+      "live_detail_summary": "三街會館之所在地原為昔日澳門之繁榮市區「榮寧坊」，故其門前之社壇現仍刻有榮寧社字樣，且有聯云「榮居康樂境，寧享太平年」。會館初設時只是商人議事的場所，後因館中設有關帝神殿及財帛星君殿，祀者日眾，廟宇成為會館的主要功能。 線上虛擬實景(VR)"
+    },
+    {
+      "id": "leal-senado-building",
+      "name": "民政總署大樓",
+      "aliases": [
+        "市政署大樓",
+        "議事亭"
+      ],
+      "category": "building",
+      "english_name": "Leal Senado Building",
+      "portuguese_name": "Edifício do Leal Senado",
+      "route_ep": "ep04",
+      "lat": 22.1932,
+      "lng": 113.5395,
+      "summary": "民政總署大樓（現市政署大樓）前身為市政廳，建於1784年，後曾多次重修，目前規模是1874年重修時形成的，具有明顯的南歐建築藝術特色。二樓的圖書館於1929年啟用，以葡國瑪弗拉修道院的圖書館（Biblioteca do Convento de Mafra）為設計藍本，裝潢和傢具陳設具有濃厚的古典氣息...",
+      "highlights": [
+        "葡式藍白青花瓷磚牆",
+        "鬧中取靜的後花園噴泉",
+        "古典木雕圖書館與畫廊"
+      ],
+      "address": "澳門亞美打利庇盧大馬路（新馬路）163號",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%B8%82%E6%94%BF%E7%BD%B2%E5%A4%A7%E6%A8%93",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/leal-senado-building",
+      "live_detail_summary": "本地居民又稱此地為「噴水池」。開埠至今議事亭前地一直是澳門的市中心，兩側建築建於19世紀末20世紀初。1993年，前地一帶鋪設黑白色碎石地面，並砌成波浪形圖案，襯托周圍顏色鮮艷的文物建築，互相輝映，使前地一帶顯出濃濃的南歐風情。 線上虛擬實景(VR)"
+    },
+    {
+      "id": "sam-kai-vui-kun",
+      "name": "三街會館",
+      "aliases": [
+        "關帝古廟"
+      ],
+      "category": "building",
+      "english_name": "Sam Kai Vui Kun (Kuan Tai Temple)",
+      "portuguese_name": "Templo de Sam Kai Vui Kun",
+      "route_ep": "ep04",
+      "lat": 22.1941,
+      "lng": 113.5391,
+      "summary": "三街會館之所在地原為昔日澳門之繁榮市區「榮寧坊」，故其門前之社壇現仍刻有榮寧社字樣，且有聯云「榮居康樂境，寧享太平年」。會館初設時只是商人議事的場所，後因館中設有關帝神殿及財帛星君殿，祀者日眾，廟宇成為會館的主要功能。 線上虛擬實景(VR)",
+      "highlights": [
+        "清代三街華商議事公所",
+        "青磚紅柱嶺南廟宇立面",
+        "見證中西社區共存格局"
+      ],
+      "address": "澳門公局新市南街10號",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E4%B8%89%E8%A1%97%E6%9C%83%E9%A4%A8",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/sam-kai-vui-kun-kuan-tai-temple"
+    },
+    {
+      "id": "holy-house-of-mercy",
+      "name": "仁慈堂大樓",
+      "aliases": [],
+      "category": "building",
+      "english_name": "Holy House of Mercy",
+      "portuguese_name": "Santa Casa da Misericórdia",
+      "route_ep": "ep04",
+      "lat": 22.1938,
+      "lng": 113.5401,
+      "summary": "仁慈堂於1569年由澳門首任主教賈尼路創立，負責慈善救濟的工作，故名「仁慈堂」。成立後，仁慈堂開辦了中國第一間西式醫院白馬行醫院，並設育嬰堂、痲瘋院、老人院、孤兒院等機構。仁慈堂大樓修建於18世紀中葉，至1905年形成今天的面貌，具新古典主義建築風格。",
+      "highlights": [
+        "純白對稱新古典拱廊",
+        "議事亭前地最佳二樓俯拍視角",
+        "16世紀慈善機構歷史文物"
+      ],
+      "address": "澳門仁慈堂右巷2號",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E4%BB%81%E6%85%88%E5%A0%82%E5%A4%A7%E6%A8%93",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/holy-house-of-mercy"
+    },
+    {
+      "id": "cathedral-square",
+      "name": "大堂前地",
+      "aliases": [],
+      "category": "square",
+      "english_name": "Cathedral Square",
+      "portuguese_name": "Largo da Sé",
+      "route_ep": "ep04",
+      "lat": 22.1934,
+      "lng": 113.5416,
+      "summary": "大堂是澳門天主教最重要的教堂之—，歷史悠久，大堂前地相傳是澳門首場彌撒的舉行地， 無論從宗教還是歷史角度 ，大堂本身及周圍的建築物均具有甚高的價值。 線上虛擬實景(VR)",
+      "highlights": [
+        "十字架與碎石噴泉廣場",
+        "教區主教座堂與主教公署",
+        "俯瞰舊城巷弄的靜謐平台"
+      ],
+      "address": "澳門大堂前地",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%A4%A7%E5%A0%82%E5%89%8D%E5%9C%B0",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/cathedral-square"
+    },
+    {
+      "id": "cathedral",
+      "name": "大堂",
+      "aliases": [
+        "主教座堂",
+        "望德聖母堂"
+      ],
+      "category": "building",
+      "english_name": "Cathedral of the Nativity of Our Lady",
+      "portuguese_name": "Igreja da Sé",
+      "route_ep": "ep04",
+      "lat": 22.1935,
+      "lng": 113.5419,
+      "summary": "該堂大約於1622年以三合土建造。主祭壇空間深遠，設計簡單，僅僅以彩色玻璃窗為背景，因為祭壇下面掩埋著16和17世紀的主教和聖徒遺骨，為教堂帶來無限的榮光。",
+      "highlights": [
+        "澳門教區最高等級教堂",
+        "花崗岩雙塔與彩繪玻璃窗",
+        "昔日澳督就職傳統儀式地"
+      ],
+      "address": "澳門大堂前地1號",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%A4%A7%E5%A0%82+%E4%B8%BB%E6%95%99%E5%BA%A7%E5%A0%82",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/cathedral"
+    },
+    {
+      "id": "lou-kau-mansion",
+      "name": "盧家大屋",
+      "aliases": [
+        "金玉堂"
+      ],
+      "category": "building",
+      "english_name": "Lou Kau Mansion",
+      "portuguese_name": "Casa de Lou Kau",
+      "route_ep": "ep04",
+      "lat": 22.1941,
+      "lng": 113.5413,
+      "summary": "位於大堂巷七號住宅，是澳門著名商人盧華紹（盧九）家族的舊居。據屋內左次間天井檐口的題詩年份顯示，約於清光緒十五年（1889年）落成。盧家大屋是用厚青磚建造的中式兩層建築，是典型的中式大宅，也是晚清時期粵中民居溫婉纖細建築風格的典型。 線上虛擬實景(VR)",
+      "highlights": [
+        "三間三進天井採光設計",
+        "繽紛彩色滿洲窗與磚雕",
+        "中式屏風與西式灰塑混搭"
+      ],
+      "address": "澳門大堂巷7號",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E7%9B%A7%E5%AE%B6%E5%A4%A7%E5%B1%8B",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/lou-kau-mansion"
+    },
+    {
+      "id": "st-dominics-square",
+      "name": "板樟堂前地",
+      "aliases": [],
+      "category": "square",
+      "english_name": "St. Dominic's Square",
+      "portuguese_name": "Largo de São Domingos",
+      "route_ep": "ep04",
+      "lat": 22.1946,
+      "lng": 113.5405,
+      "summary": "板樟堂前地以著名建築聖母玫瑰堂為標誌，玫瑰堂前不單有可供休息的地方，兩旁亦有林林總總的食店及商鋪、賣化妝品、衣服等。 線上虛擬實景(VR)",
+      "highlights": [
+        "連接議事亭與大三巴的樞紐",
+        "鵝黃玫瑰堂正前方取景位",
+        "百年老街商鋪林立"
+      ],
+      "address": "澳門板樟堂前地",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E6%9D%BF%E6%A8%9F%E5%A0%82%E5%89%8D%E5%9C%B0",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/st-dominics-square"
     },
     {
       "id": "st-dominics-church",
       "name": "玫瑰堂",
+      "aliases": [
+        "聖母玫瑰堂",
+        "板樟堂"
+      ],
+      "category": "building",
       "english_name": "St. Dominic's Church",
-      "route_group": "central",
+      "portuguese_name": "Igreja de São Domingos",
+      "route_ep": "ep04",
+      "lat": 22.1949,
+      "lng": 113.5407,
       "summary": "由聖多明我會（道明會）創建於1587年，是該會在中國的第一所教堂。教堂初時用木板搭建，華人稱之為「板樟廟」。又因教堂供奉玫瑰聖母，故又稱「玫瑰堂」。整座教堂建築富麗堂皇，其巴洛克建築風格的祭壇更是典雅精緻。教堂旁的「聖物寶庫」收藏了三百多件澳門天主教珍貴文物。",
       "highlights": [
-        "明亮鵝黃與墨綠百葉窗外牆",
-        "巴洛克式主祭壇",
-        "三層聖物寶庫珍藏宗教文物"
+        "鵝黃立面與墨綠百葉窗",
+        "三層樓聖物寶庫珍藏",
+        "1822年澳門首份報紙印刷地"
       ],
       "address": "澳門板樟堂前地",
       "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E7%8E%AB%E7%91%B0%E5%A0%82",
       "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/st-dominics-church"
     },
     {
-      "id": "ruins-of-st-pauls",
-      "name": "大三巴牌坊",
-      "english_name": "Ruins of St. Paul's",
-      "route_group": "central",
-      "summary": "大三巴牌坊是天主之母教堂（即聖保祿教堂）正面前壁的遺址。 聖保祿教堂附屬於聖保祿學院。該學院於1594 年成立，1762年結束，是遠東地區第一所西式大學。1835年一場大火燒毀了聖保祿學院及其附屬的教堂，僅剩下教堂的正面前壁、大部分地基以及教堂前的石階。自此，這便成為世界聞名的聖保祿教堂遺址。本地人...",
+      "id": "company-of-jesus-square",
+      "name": "耶穌會紀念廣場",
+      "aliases": [],
+      "category": "square",
+      "english_name": "Company of Jesus Square",
+      "portuguese_name": "Largo da Companhia de Jesus",
+      "route_ep": "ep05",
+      "lat": 22.1971,
+      "lng": 113.5408,
+      "summary": "位於澳門的標誌性建築物大三巴的石階下，廣場由古老的小碎石舖設而成，與雄偉的大三巴牌坊連成—體，形成古樸優雅的文化環境。四周建築建於1920至1930年間，其中兩幢為建於十九世紀的新古典主義建築。 線上虛擬實景(VR)",
       "highlights": [
-        "五層花崗岩浮雕與東方元素細節",
         "68級花崗岩大石階",
-        "牌坊後方天主教藝術博物館與墓室"
+        "中葡友誼雕像「男女與狗」",
+        "大三巴全景仰拍位置"
       ],
       "address": "澳門耶穌會紀念廣場",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E8%80%B6%E7%A9%8C%E6%9C%83%E7%B4%80%E5%BF%B5%E5%BB%A3%E5%A0%B4",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/company-of-jesus-square"
+    },
+    {
+      "id": "ruins-of-st-pauls",
+      "name": "大三巴牌坊",
+      "aliases": [
+        "聖保祿教堂遺址"
+      ],
+      "category": "building",
+      "english_name": "Ruins of St. Paul's",
+      "portuguese_name": "Ruínas de São Paulo",
+      "route_ep": "ep05",
+      "lat": 22.1974,
+      "lng": 113.5408,
+      "summary": "大三巴牌坊是天主之母教堂（即聖保祿教堂）正面前壁的遺址。 聖保祿教堂附屬於聖保祿學院。該學院於1594 年成立，1762年結束，是遠東地區第一所西式大學。1835年一場大火燒毀了聖保祿學院及其附屬的教堂，僅剩下教堂的正面前壁、大部分地基以及教堂前的石階。自此，這便成為世界聞名的聖保祿教堂遺址。本地人...",
+      "highlights": [
+        "五層東西合璧花崗岩浮雕",
+        "漢字銘文與七頭蛇雕刻細節",
+        "牌坊後方鋼架步道與地下墓室"
+      ],
+      "address": "澳門大三巴斜巷",
       "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%A4%A7%E4%B8%89%E5%B7%B4%E7%89%8C%E5%9D%8A",
       "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/ruins-of-st-pauls"
     },
     {
+      "id": "na-tcha-temple",
+      "name": "哪吒廟",
+      "aliases": [
+        "大三巴哪吒廟"
+      ],
+      "category": "building",
+      "english_name": "Na Tcha Temple",
+      "portuguese_name": "Templo de Na Tcha",
+      "route_ep": "ep05",
+      "lat": 22.1977,
+      "lng": 113.5405,
+      "summary": "位於大三巴牌坊後右側，創建於1888年，改建於1901年，廟內供奉哪吒。哪吒廟與周圍建築相比，像一個建築小品，它不和舊城牆及大三巴牌坊競爭墩厚和雄偉，而是通過簡單裝飾材料以不同的虛實對比手法，體現其輕巧別緻的形象。 線上虛擬實景(VR)",
+      "highlights": [
+        "與大三巴僅一牆之隔的奇景",
+        "驅疫歷史背景與哪吒展館",
+        "簡樸歇山頂灰雕工藝"
+      ],
+      "address": "澳門大三巴右鄰",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%93%AA%E5%90%92%E5%BB%9F+%E5%A4%A7%E4%B8%89%E5%B7%B4",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/na-tcha-temple"
+    },
+    {
+      "id": "old-city-walls",
+      "name": "舊城牆遺址",
+      "aliases": [],
+      "category": "building",
+      "english_name": "Section of the Old City Walls",
+      "portuguese_name": "Troço das Antigas Muralhas de Defesa",
+      "route_ep": "ep05",
+      "lat": 22.1977,
+      "lng": 113.5404,
+      "summary": "葡人在澳門建城牆，最早可追溯至明朝隆慶三年（1569年）。從當時澳門城市圖可見，整個澳門城除西部內港外，北部、東部及南部均建有城牆，並於諸要塞處建置炮台，使澳門成為一座軍事防範嚴密的城堡。現存的舊城牆遺址，正是當時所建的一部分。 線上虛擬實景(VR)",
+      "highlights": [
+        "四百年前「舂牆」夯土工藝",
+        "肉眼可見的細砂碎石與蠔殼粉",
+        "明末清初澳門防禦體系見證"
+      ],
+      "address": "澳門大三巴哪吒廟側",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E8%88%8A%E5%9F%8E%E7%89%86%E9%81%BA%E5%9D%80",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/section-of-the-old-city-walls"
+    },
+    {
       "id": "mount-fortress",
       "name": "大炮台",
+      "aliases": [
+        "聖保祿炮台",
+        "中央炮台"
+      ],
+      "category": "building",
       "english_name": "Mount Fortress",
-      "route_group": "heights",
+      "portuguese_name": "Fortaleza do Monte",
+      "route_ep": "ep05",
+      "lat": 22.1971,
+      "lng": 113.5422,
       "summary": "大炮台創建於1617年，至1626年建成，名為聖保祿炮台，澳門居民多稱為「大炮台」。炮台佔地約一萬平方米，呈不規則四邊形，是當時澳門防禦系統的核心，構成一個覆蓋東西海岸的寬大炮火防衛網。 線上虛擬實景(VR)",
       "highlights": [
-        "古炮台俯瞰舊城與新葡京同框視角",
-        "城牆內嵌入的澳門博物館",
-        "昔日氣象台與古炮群"
+        "1622年擊退荷蘭艦隊傳奇",
+        "古炮瞄準新葡京新舊同框視角",
+        "城牆內的澳門博物館"
       ],
       "address": "澳門博物館前地大炮台",
       "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%A4%A7%E7%82%AE%E5%8F%B0",
       "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/mount-fortress"
     },
     {
+      "id": "camoes-square",
+      "name": "白鴿巢前地",
+      "aliases": [],
+      "category": "square",
+      "english_name": "Camões Square",
+      "portuguese_name": "Praça de Luís de Camões",
+      "route_ep": "ep06",
+      "lat": 22.1997,
+      "lng": 113.5403,
+      "summary": "位於澳門著名的白鴿巢公園前面，鄰近民居，歷史建築東方基金會會址、聖安多尼教堂，以及著名的基督教墳場就在附近。白鴿巢公園內的綠樹林蔭延展而出，兩旁設有長椅，是居民休憩的好去處。 線上虛擬實景(VR)",
+      "highlights": [
+        "澳門最古老公園白鴿巢入口",
+        "三座北端世遺必經起點",
+        "老街坊晨運下棋的真實日常"
+      ],
+      "address": "澳門白鴿巢前地",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E7%99%BD%E9%B4%BF%E5%B7%A2%E5%89%8D%E5%9C%B0",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/camoes-square"
+    },
+    {
+      "id": "st-anthonys-church",
+      "name": "聖安多尼教堂",
+      "aliases": [
+        "花王堂"
+      ],
+      "category": "building",
+      "english_name": "St. Anthony's Church",
+      "portuguese_name": "Igreja de Santo António",
+      "route_ep": "ep06",
+      "lat": 22.1991,
+      "lng": 113.5402,
+      "summary": "約建於1558至1560年間，是澳門三大古老教堂之一。澳門早期的教堂大多經歷烈火洗禮，聖安多尼堂也不例外，今天我們看到的教堂是1930年重修後的規模。葡人婚禮多在此舉行，華人因此將之稱為「花王堂」。",
+      "highlights": [
+        "浪漫的「花王堂」婚禮傳統",
+        "澳門三大古老教堂之一",
+        "1930年重建的新古典灰白石牆"
+      ],
+      "address": "澳門花王堂前地",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E8%81%96%E5%AE%89%E5%A4%9A%E5%B0%BC%E6%95%99%E5%A0%82",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/st-anthonys-church"
+    },
+    {
+      "id": "casa-garden",
+      "name": "東方基金會會址",
+      "aliases": [
+        "賈梅士博物院舊址"
+      ],
+      "category": "building",
+      "english_name": "Casa Garden",
+      "portuguese_name": "Sede da Fundação Oriente",
+      "route_ep": "ep06",
+      "lat": 22.2001,
+      "lng": 113.5404,
+      "summary": "建於18世紀70年代，原址是葡國皇室貴族俾利喇（Manuel Perreira）的別墅。該建築可能是澳門首幢別墅式花園的豪華住宅。20世紀60年代後曾改作賈梅士博物館，現為東方基金會會址。",
+      "highlights": [
+        "18世紀葡籍富商豪華別墅",
+        "曾為英國東印度公司駐地",
+        "免費參觀的幽靜莊園草坪與畫廊"
+      ],
+      "address": "澳門白鴿巢前地13號",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E6%9D%B1%E6%96%B9%E5%9F%BA%E9%87%91%E6%9C%83%E6%9C%83%E5%9D%80",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/casa-garden"
+    },
+    {
+      "id": "protestant-cemetery",
+      "name": "基督教墳場",
+      "aliases": [
+        "馬禮遜教堂"
+      ],
+      "category": "building",
+      "english_name": "Protestant Cemetery",
+      "portuguese_name": "Cemitério Protestante",
+      "route_ep": "ep06",
+      "lat": 22.2002,
+      "lng": 113.5401,
+      "summary": "闢於1821年，原稱東印度公司墳場，是澳門第一座基督新教墳場。墳場內的馬禮遜小教堂，是澳門第一座基督教傳道所。造型仿羅馬建築風格，為一座基督教新教教堂在澳門早期的典型實例。",
+      "highlights": [
+        "馬禮遜教堂（澳門最早新教禮拜堂）",
+        "英國名畫家錢納利長眠地",
+        "百年古樹掩映的歷史石碑群"
+      ],
+      "address": "澳門白鴿巢前地（東方基金會旁）",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%9F%BA%E7%9D%A3%E6%95%99%E5%A2%B3%E5%A0%B4",
+      "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/protestant-cemetery"
+    },
+    {
       "id": "guia-fortress",
-      "name": "東望洋炮台",
-      "english_name": "Guia Fortress",
-      "route_group": "heights",
+      "name": "東望洋炮台及燈塔",
+      "aliases": [
+        "東望洋炮台",
+        "東望洋燈塔",
+        "聖母雪地殿聖堂"
+      ],
+      "category": "building",
+      "english_name": "Guia Fortress (including Guia Chapel and Lighthouse)",
+      "portuguese_name": "Fortaleza da Guia",
+      "route_ep": "ep06",
+      "lat": 22.1966,
+      "lng": 113.5494,
       "summary": "東望洋炮台（修築於1622 年）位於澳門半島最高峰東望洋山之巔，俯瞰整個半島，炮台上建有一燈塔及小教堂。東望洋燈塔（建於1864年）是中國海岸第一座現代燈塔，其所在地面位置之座標值亦為澳門於世界地圖上之地理定位。 燈塔側的小教堂名為聖母雪地殿（建於1622年），教堂內的拱頂和牆身繪有彩色壁畫，其繪畫...",
       "highlights": [
-        "中國海岸第一座現代燈塔",
-        "聖母雪地殿中西合璧濕壁畫",
-        "松山纜車登頂與360度全景視野"
+        "中國海岸第一座現代燈塔（昔日掛風球地標）",
+        "聖母雪地殿中西合璧珍貴濕壁畫",
+        "二龍喉松山迷你纜車與360度日落視野"
       ],
       "address": "澳門松山東望洋炮台",
       "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E6%9D%B1%E6%9C%9B%E6%B4%8B%E7%82%AE%E5%8F%B0",

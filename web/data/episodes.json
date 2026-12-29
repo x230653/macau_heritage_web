@@ -1,11 +1,11 @@
 {
   "site": {
     "title": "澳門世遺漫步 Podcast",
-    "subtitle": "AI 雙人普通話 · 景點八卦與冷知識導覽",
+    "subtitle": "AI 雙人普通話漫步導覽",
     "language": "普通話",
     "source_name": "澳門特別行政區政府旅遊局（MGTO）",
     "source_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage",
-    "generated_at": "2026-12-29T10:42:04+08:00"
+    "generated_at": "2026-12-29T15:41:36+08:00"
   },
   "hosts": {
     "host_a": {
@@ -23,12 +23,6 @@
   },
   "sim_locations": [
     {
-      "id": "sim-stpauls",
-      "label": "大三巴牌坊口",
-      "lat": 22.1972,
-      "lng": 113.5409
-    },
-    {
       "id": "sim-ama",
       "label": "媽閣廟前地",
       "lat": 22.186,
@@ -39,6 +33,12 @@
       "label": "議事亭噴水池",
       "lat": 22.1936,
       "lng": 113.5396
+    },
+    {
+      "id": "sim-stpauls",
+      "label": "大三巴牌坊口",
+      "lat": 22.1972,
+      "lng": 113.5409
     },
     {
       "id": "sim-guia",
@@ -82,7 +82,7 @@
       "zones": [
         "heights"
       ],
-      "sponsor_label": "精選合作 · 松山 / 塔石片區",
+      "sponsor_label": "精選合作 · 白鴿巢 / 松山片區",
       "badge": "日落特調",
       "title": "松山文創咖啡館 × 葡國菜晚間訂位",
       "subtitle": "東望洋看完日落下山剛好吃晚餐！精選塔石周邊人氣土生葡菜與文創小店。",
@@ -101,7 +101,7 @@
       "sponsor_label": "品牌廣告位 · 招商合作示範",
       "badge": "黃金曝光位",
       "title": "你的澳門門店、餐廳或展覽，也能出現在這裡！",
-      "subtitle": "依旅客即時 GPS 所在景點精準推送周邊優惠券、體驗票券或品牌橫幅（亦支援嵌入 Google AdSense）。",
+      "subtitle": "依旅客即時 GPS 所在景點精準推送周邊優惠券、體驗票券或品牌資訊。",
       "promo_code": "",
       "cta_label": "查看官方旅遊資訊",
       "cta_url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage"
@@ -112,18 +112,22 @@
       "id": "ep01",
       "order": 1,
       "number": "EP 01",
-      "route_tag": "媽閣片區",
-      "attraction_name": "媽閣廟",
+      "route_tag": "南端海事起點",
+      "attraction_name": "媽閣廟 · 港務局 · 亞婆井",
+      "street_sign_zh": "媽閣街",
+      "street_sign_pt": "RUA DA BARRA",
+      "walking_minutes": 15,
+      "highlight_quote": "在明代洋船石刻前停一停，看看澳門英文名是怎麼傳出去的。",
       "ad_zone": "south",
       "topics": [
-        "名字八卦",
-        "洋船石冷知識",
-        "近期活動"
+        "Macao由來",
+        "摩爾式外廊",
+        "亞婆井水"
       ],
-      "title": "媽閣廟冷知識：Macao 竟然是一場雞同鴨講的誤會？",
-      "summary": "聊透澳門英文名由來、四百年前巨石上的福建商船彩蛋，以及老澳門人來拜媽閣廟私下最愛的許願順序！",
+      "title": "媽閣街漫步：從媽閣廟、港務局大樓到亞婆井前地",
+      "summary": "從海邊的媽閣廟與媽閣廟前地出發，順坡經過鵝黃異國風的港務局大樓，一路散步到老樹成蔭的亞婆井前地。",
       "language": "普通話",
-      "duration_sec": 115.52,
+      "duration_sec": 97.57,
       "audio_url": "./audio/ep01.mp3",
       "location": {
         "name": "媽閣廟",
@@ -136,30 +140,132 @@
         "evt-live-2",
         "evt-live-5"
       ],
+      "transcript": [
+        {
+          "index": 0,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "哈囉大家好，我是阿欣！今天跟阿明從澳門最南端的媽閣街出發，帶你走進歷史城區起點。",
+          "start_sec": 0.0,
+          "end_sec": 8.9
+        },
+        {
+          "index": 1,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "大家好我是阿明。說真的，站在媽閣廟前地的黑白波浪石磚上，眼前這座媽閣廟已經五百多歲了。",
+          "start_sec": 9.22,
+          "end_sec": 17.77
+        },
+        {
+          "index": 2,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "聽說澳門的英文名 Macao，就是當年葡萄牙人靠岸問地名，聽到「媽閣」順口記下來的對吧？",
+          "start_sec": 18.09,
+          "end_sec": 25.38
+        },
+        {
+          "index": 3,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "沒錯！而且千萬別錯過廟裡的明代洋船石刻，上面刻著「利涉大川」，盤香煙霧繞著特別好拍。",
+          "start_sec": 25.7,
+          "end_sec": 34.39
+        },
+        {
+          "index": 4,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "拜完媽閣廟順著斜巷往上走五分鐘，左邊那棟鵝黃色、滿滿拱門的建築好有異國風，那是什麼地方？",
+          "start_sec": 34.71,
+          "end_sec": 43.71
+        },
+        {
+          "index": 5,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "那就是港務局大樓，以前叫嚤囉兵營！一百五十年前專給駐澳印度警隊住，所以做成伊斯蘭尖拱外廊。",
+          "start_sec": 44.03,
+          "end_sec": 53.18
+        },
+        {
+          "index": 6,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "怪不得走在外廊下像一秒飛到北非或印度！其實很多人會忽略這裡光影超美，連柱子都很上鏡。",
+          "start_sec": 53.5,
+          "end_sec": 62.45
+        },
+        {
+          "index": 7,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "再順路往前走三四分鐘，看到那幾棵大榕樹跟粉彩老洋房，咱們就到亞婆井前地啦。",
+          "start_sec": 62.77,
+          "end_sec": 70.38
+        },
+        {
+          "index": 8,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "我超愛亞婆井前地的氣氛！老澳門不是有句俗話說，喝過亞婆井的水，就再也忘不掉澳門嗎？",
+          "start_sec": 70.7,
+          "end_sec": 78.86
+        },
+        {
+          "index": 9,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "對呀，這裡以前是全城最重要的天然山泉，也是最早葡萄牙人的生活圈，現在坐在樹蔭下特別愜意。",
+          "start_sec": 79.18,
+          "end_sec": 87.5
+        },
+        {
+          "index": 10,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "這一段海邊到斜坡只走十五分鐘，卻把中式廟宇、印度兵營跟葡式廣場一次串起來，下一站轉角就進豪宅囉！",
+          "start_sec": 87.82,
+          "end_sec": 97.57
+        }
+      ],
       "cards": [
         {
           "id": "ep01-poi-1",
           "type": "poi",
           "trigger_index": 1,
-          "trigger_sec": 10.71,
-          "badge": "必看彩蛋",
-          "title": "媽閣廟 · 洋船石與盤香",
-          "subtitle": "尋找明代福建商船石刻，抬頭拍陽光穿過大盤香的經典光束",
-          "meta": "免費入場 · 建議停留 25 分鐘",
-          "cta_label": "導航前往",
+          "trigger_sec": 9.22,
+          "badge": "世遺起點",
+          "title": "媽閣廟",
+          "subtitle": "五百年護海古廟，必看明代洋船石刻與媽閣廟前地波浪石磚",
+          "meta": "步行起點 · 建議停留 20 分鐘",
+          "cta_label": "打開地圖",
           "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%AA%BD%E9%96%A3%E5%BB%9F"
         },
         {
           "id": "ep01-poi-2",
           "type": "poi",
           "trigger_index": 5,
-          "trigger_sec": 50.68,
-          "badge": "順路彩蛋",
-          "title": "媽閣塘片區 · 舊船廠文創區",
-          "subtitle": "步行三分鐘可達的百年造船廠活化空間，常駐展覽與咖啡快閃",
-          "meta": "媽閣廟旁 · 拍工業復古大片",
+          "trigger_sec": 44.03,
+          "badge": "異國建築",
+          "title": "港務局大樓",
+          "subtitle": "1874 年印度摩爾式外廊建築，鵝黃尖拱長廊極具特色",
+          "meta": "距媽閣廟步行約 5 分鐘 · 免費開放外廊",
           "cta_label": "打開地圖",
-          "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%AA%BD%E9%96%A3%E5%A1%98%E7%89%87%E5%8D%80"
+          "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E6%B8%AF%E5%8B%99%E5%B1%80%E5%A4%A7%E6%A8%93"
+        },
+        {
+          "id": "ep01-poi-3",
+          "type": "poi",
+          "trigger_index": 7,
+          "trigger_sec": 62.77,
+          "badge": "靜謐前地",
+          "title": "亞婆井前地",
+          "subtitle": "早期葡人聚居地與百年大榕樹，細味「飲過亞婆井水」老故事",
+          "meta": "距港務局步行約 4 分鐘 · 全天開放",
+          "cta_label": "打開地圖",
+          "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E4%BA%9E%E5%A9%86%E4%BA%95%E5%89%8D%E5%9C%B0"
         }
       ]
     },
@@ -167,22 +273,26 @@
       "id": "ep02",
       "order": 2,
       "number": "EP 02",
-      "route_tag": "亞婆井片區",
-      "attraction_name": "鄭家大屋",
+      "route_tag": "名宅與教堂斜坡",
+      "attraction_name": "鄭家大屋 · 聖老楞佐堂 · 聖若瑟修院",
+      "street_sign_zh": "風順堂街",
+      "street_sign_pt": "RUA DE SÃO LOURENÇO",
+      "walking_minutes": 12,
+      "highlight_quote": "抬頭看看打磨過的天然蠔殼窗，再沿著風順堂石階吹一陣海風。",
       "ad_zone": "south",
       "topics": [
-        "豪宅八卦",
-        "蠔殼窗冷知識",
-        "近期活動"
+        "蠔殼窗黑科技",
+        "風順堂",
+        "三巴仔穹頂"
       ],
-      "title": "鄭家大屋秘辛：曾擠過三百位房客的傳奇豪宅！",
-      "summary": "揭秘這棟澳門最大中式豪宅如何從頂級名門淪為七十二家房客大雜院，以及屋裡超狂的「天然生蠔殼窗戶」黑科技！",
+      "title": "風順堂街散步：從鄭家大屋走過聖老楞佐堂與聖若瑟修院",
+      "summary": "轉進龍頭左巷探訪澳門最大嶺南豪宅鄭家大屋，再順風順堂街仰望鵝黃雙鐘樓的聖老楞佐堂，收尾在巴洛克秘境聖若瑟修院及聖堂。",
       "language": "普通話",
-      "duration_sec": 113.29,
+      "duration_sec": 109.61,
       "audio_url": "./audio/ep02.mp3",
       "location": {
         "name": "鄭家大屋",
-        "district": "龍頭左巷 · 亞婆井旁",
+        "district": "風順堂區 · 龍頭左巷",
         "lat": 22.189,
         "lng": 113.5342,
         "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E9%84%AD%E5%AE%B6%E5%A4%A7%E5%B1%8B"
@@ -190,30 +300,132 @@
       "related_event_ids": [
         "evt-live-6"
       ],
+      "transcript": [
+        {
+          "index": 0,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "從亞婆井前地轉個彎，一分鐘就到龍頭左巷！門口看著挺低調，裡面居然是澳門最大的中式豪宅鄭家大屋。",
+          "start_sec": 0.0,
+          "end_sec": 9.84
+        },
+        {
+          "index": 1,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "說真的，晚清思想家鄭觀應就是住這兒寫出《盛世危言》的。更好玩的是，這棟豪宅後來一度住了三百多戶房客！",
+          "start_sec": 10.16,
+          "end_sec": 20.55
+        },
+        {
+          "index": 2,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "幸好後來完整修回來了！其實很多人會忽略屋裡的窗戶，看著像磨砂玻璃，竟然是用天然生蠔殼一片片打磨的。",
+          "start_sec": 20.87,
+          "end_sec": 30.81
+        },
+        {
+          "index": 3,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "既透光又隔熱，旁邊還混搭了葡式百葉窗跟灰塑門楣，把中西合璧玩得特別自然。",
+          "start_sec": 31.13,
+          "end_sec": 39.12
+        },
+        {
+          "index": 4,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "逛完鄭家大屋再順坡往上走五分鐘，風順堂街左邊這座高台鵝黃色雙鐘樓教堂，就是聖老楞佐堂對吧？",
+          "start_sec": 39.44,
+          "end_sec": 49.16
+        },
+        {
+          "index": 5,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "沒錯，老街坊都叫它風順堂。以前海員出海，家人都會來這兒祈求風調雨順，走上對稱大石階吹風特別舒服。",
+          "start_sec": 49.48,
+          "end_sec": 60.47
+        },
+        {
+          "index": 6,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "教堂裡頭的木拱頂跟彩繪玻璃也非常氣派！那再往上走兩三分鐘，巷子裡還藏著一座更低調的巴洛克教堂吧？",
+          "start_sec": 60.79,
+          "end_sec": 70.68
+        },
+        {
+          "index": 7,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "對，就是聖若瑟修院及聖堂，本地人親切地喊它「三巴仔」，因為跟大三巴一樣是耶穌會建的！",
+          "start_sec": 71.0,
+          "end_sec": 79.26
+        },
+        {
+          "index": 8,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "推門走進去真的會哇一聲！頭頂那座快二十公尺高的羅馬式大穹頂，加上螺旋柱子，簡直像走進歐洲小羅馬。",
+          "start_sec": 79.58,
+          "end_sec": 89.8
+        },
+        {
+          "index": 9,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "而且旁邊的修院藏珍館還能免費看百年宗教藝術品，遊客少、氣氛靜，千萬別錯過這顆隱藏版寶石。",
+          "start_sec": 90.12,
+          "end_sec": 99.77
+        },
+        {
+          "index": 10,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "這段風順堂街十二分鐘腳程，從嶺南大宅一路看到巴洛克穹頂，下一集咱們直接踏上最優雅的崗頂前地！",
+          "start_sec": 100.09,
+          "end_sec": 109.61
+        }
+      ],
       "cards": [
         {
           "id": "ep02-poi-1",
           "type": "poi",
-          "trigger_index": 1,
-          "trigger_sec": 11.7,
-          "badge": "嶺南豪宅",
-          "title": "鄭家大屋 · 余慶堂與蠔殼窗",
-          "subtitle": "細看中西合璧月洞門、灰塑門楣與透光不透熱的傳統蠔殼窗",
+          "trigger_index": 0,
+          "trigger_sec": 0.0,
+          "badge": "嶺南大宅",
+          "title": "鄭家大屋",
+          "subtitle": "鄭觀應故居，必看青磚月洞門、灰塑門楣與透光天然蠔殼窗",
           "meta": "免費入場 · 週三休館（公眾假期照常）",
-          "cta_label": "導航前往",
+          "cta_label": "打開地圖",
           "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E9%84%AD%E5%AE%B6%E5%A4%A7%E5%B1%8B"
         },
         {
           "id": "ep02-poi-2",
           "type": "poi",
-          "trigger_index": 6,
-          "trigger_sec": 65.57,
-          "badge": "步行 1 分鐘",
-          "title": "亞婆井前地",
-          "subtitle": "早期葡人聚居區，大榕樹與嫩黃歐陸洋房圍繞的靜謐小廣場",
-          "meta": "全天開放 · 適合傍晚拍照乘涼",
+          "trigger_index": 4,
+          "trigger_sec": 39.44,
+          "badge": "三大古堂",
+          "title": "聖老楞佐堂",
+          "subtitle": "俗稱風順堂，高台雙石階與鵝黃新古典雙鐘樓極為典雅",
+          "meta": "距鄭家大屋步行約 5 分鐘 · 免費參觀",
           "cta_label": "打開地圖",
-          "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E4%BA%9E%E5%A9%86%E4%BA%95%E5%89%8D%E5%9C%B0"
+          "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E8%81%96%E8%80%81%E6%A5%9E%E4%BD%90%E5%A0%82"
+        },
+        {
+          "id": "ep02-poi-3",
+          "type": "poi",
+          "trigger_index": 7,
+          "trigger_sec": 71.0,
+          "badge": "巴洛克秘境",
+          "title": "聖若瑟修院及聖堂",
+          "subtitle": "俗稱三巴仔，壯麗羅馬式大穹頂與螺旋立柱令人驚豔",
+          "meta": "距風順堂步行約 4 分鐘 · 附設藏珍館",
+          "cta_label": "打開地圖",
+          "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E8%81%96%E8%8B%A5%E7%91%9F%E4%BF%AE%E9%99%A2%E5%8F%8A%E8%81%96%E5%A0%82"
         }
       ]
     },
@@ -221,51 +433,161 @@
       "id": "ep03",
       "order": 3,
       "number": "EP 03",
-      "route_tag": "崗頂片區",
-      "attraction_name": "崗頂前地與崗頂劇院",
+      "route_tag": "崗頂藝文廣場",
+      "attraction_name": "崗頂前地 · 崗頂劇院 · 何東圖書館",
+      "street_sign_zh": "崗頂前地",
+      "street_sign_pt": "LARGO DE SANTO AGOSTINHO",
+      "walking_minutes": 10,
+      "highlight_quote": "四座世界遺產圍成一座安靜小廣場，隨手一拍都像南歐明信片。",
       "ad_zone": "south",
       "topics": [
-        "名流八卦",
         "第一座西式劇院",
-        "近期活動"
+        "首富後花園",
+        "龍嵩廟典故"
       ],
-      "title": "崗頂前地閒聊：香港首富避暑洋房與百年神秘舞廳！",
-      "summary": "帶你逛大三巴以外最愜意的歐陸小廣場：揭開中國第一座西式劇院的貴族社交八卦，以及薄荷綠豪宅變身圖書館的故事。",
+      "title": "崗頂前地慢遊：崗頂劇院、何東圖書館與聖奧斯定教堂",
+      "summary": "踩上樹影婆娑的崗頂前地葡式碎石路，一次逛完中國第一座西式劇院、香港首富避暑洋房變身的何東圖書館，以及趣味典故滿滿的聖奧斯定教堂。",
       "language": "普通話",
-      "duration_sec": 97.45,
+      "duration_sec": 103.87,
       "audio_url": "./audio/ep03.mp3",
       "location": {
         "name": "崗頂前地",
-        "district": "崗頂 · 聖老楞佐堂旁",
+        "district": "風順堂區 · 崗頂高地",
         "lat": 22.1924,
         "lng": 113.5378,
         "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%B4%97%E9%A0%82%E5%89%8D%E5%9C%B0"
       },
       "related_event_ids": [],
+      "transcript": [
+        {
+          "index": 0,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "走過三巴仔往上幾步，畫面瞬間切換到南歐小鎮！咱們現在踩著的碎石廣場，就是私心最愛的崗頂前地。",
+          "start_sec": 0.0,
+          "end_sec": 9.5
+        },
+        {
+          "index": 1,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "老實說，全澳門世遺密度最高又最安靜的就是這兒，一轉身全是世界遺產，完全沒有大三巴的人擠人。",
+          "start_sec": 9.82,
+          "end_sec": 18.82
+        },
+        {
+          "index": 2,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "右手邊這棟薄荷綠配白羅馬柱的建築特別搶眼，它就是中國第一座西式劇院——崗頂劇院對吧？",
+          "start_sec": 19.14,
+          "end_sec": 27.69
+        },
+        {
+          "index": 3,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "沒錯！一八六零年為了慶祝葡萄牙國王登基蓋的。早年名流不光來看歌劇，還特別愛在後面大鏡廳開舞會聊八卦。",
+          "start_sec": 28.01,
+          "end_sec": 39.02
+        },
+        {
+          "index": 4,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "裡面復古紅絲絨座椅保留得超完整，冷氣又涼！那旁邊這棟鵝黃色配綠百葉窗的洋房，就是何東圖書館囉？",
+          "start_sec": 39.34,
+          "end_sec": 49.26
+        },
+        {
+          "index": 5,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "對，它原本是香港首富何東爵士的避暑別墅，後來依遺囑捐成公共圖書館。其實很多人會忽略，穿過前樓往後走有座超仙的後花園！",
+          "start_sec": 49.58,
+          "end_sec": 61.5
+        },
+        {
+          "index": 6,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "真的耶，坐在二樓露台看老樹吹風超治癒！那廣場對面那座淡黃色外牆的聖奧斯定教堂，怎麼還叫「龍嵩廟」？",
+          "start_sec": 61.82,
+          "end_sec": 71.95
+        },
+        {
+          "index": 7,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "哈哈，這名字超可愛！早年教堂屋頂用蒲葵葉蓋著，大風一吹葉子狂飄，老街坊覺得像長長龍鬚，就喊它龍嵩廟了。",
+          "start_sec": 72.27,
+          "end_sec": 83.91
+        },
+        {
+          "index": 8,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "原來這麼有畫面感！這裡下午陽光斜灑在黑白波浪碎石上特別好拍，逛完一圈大概只要十分鐘，卻會想發呆半小時。",
+          "start_sec": 84.23,
+          "end_sec": 95.46
+        },
+        {
+          "index": 9,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "歇夠了咱們就順著龍嵩正街往山下走，下一集直接闖進全澳門最熱鬧的中區心臟——議事亭前地！",
+          "start_sec": 95.78,
+          "end_sec": 103.87
+        }
+      ],
       "cards": [
         {
           "id": "ep03-poi-1",
           "type": "poi",
-          "trigger_index": 1,
-          "trigger_sec": 9.94,
-          "badge": "百年劇院",
-          "title": "崗頂劇院（伯多祿五世劇院）",
-          "subtitle": "中國第一座西式劇院，復古綠色立面與華麗鏡廳舞廳必看",
-          "meta": "免費入場 · 週二休館",
-          "cta_label": "導航前往",
-          "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%B4%97%E9%A0%82%E5%8A%87%E9%99%A2"
+          "trigger_index": 0,
+          "trigger_sec": 0.0,
+          "badge": "南歐廣場",
+          "title": "崗頂前地",
+          "subtitle": "四座世界遺產環抱的靜謐葡式碎石廣場，樹影長椅特別好拍",
+          "meta": "全天開放 · 午後光影最美",
+          "cta_label": "打開地圖",
+          "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%B4%97%E9%A0%82%E5%89%8D%E5%9C%B0"
         },
         {
           "id": "ep03-poi-2",
           "type": "poi",
+          "trigger_index": 2,
+          "trigger_sec": 19.14,
+          "badge": "百年劇院",
+          "title": "崗頂劇院",
+          "subtitle": "中國第一座西式劇院，薄荷綠新古典立面與復古鏡廳舞廳必訪",
+          "meta": "免費入場 · 週二休館",
+          "cta_label": "打開地圖",
+          "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%B4%97%E9%A0%82%E5%8A%87%E9%99%A2"
+        },
+        {
+          "id": "ep03-poi-3",
+          "type": "poi",
           "trigger_index": 4,
-          "trigger_sec": 47.55,
-          "badge": "首富故居",
-          "title": "何東圖書館與後花園",
-          "subtitle": "薄荷綠南歐洋房建築，穿過閱讀區到二樓露台享受靜謐花園",
-          "meta": "免費開放 · 室內請保持安靜",
+          "trigger_sec": 39.34,
+          "badge": "花園書房",
+          "title": "何東圖書館",
+          "subtitle": "何東爵士避暑洋房改建，記得穿過前棟探訪靜謐空中後花園",
+          "meta": "免費開放 · 週一上午休館",
           "cta_label": "打開地圖",
           "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E4%BD%95%E6%9D%B1%E5%9C%96%E6%9B%B8%E9%A4%A8"
+        },
+        {
+          "id": "ep03-poi-4",
+          "type": "poi",
+          "trigger_index": 6,
+          "trigger_sec": 61.82,
+          "badge": "龍嵩古堂",
+          "title": "聖奧斯定教堂",
+          "subtitle": "因昔日蒲葵葉屋頂如龍鬚獲稱龍嵩廟，氣氛莊嚴寧靜",
+          "meta": "免費參觀 · 位於崗頂前地東側",
+          "cta_label": "打開地圖",
+          "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E8%81%96%E5%A5%A7%E6%96%AF%E5%AE%9A%E6%95%99%E5%A0%82"
         }
       ]
     },
@@ -273,18 +595,22 @@
       "id": "ep04",
       "order": 4,
       "number": "EP 04",
-      "route_tag": "中區核心",
-      "attraction_name": "議事亭前地與玫瑰堂",
+      "route_tag": "中區心臟商街",
+      "attraction_name": "議事亭 · 民政總署 · 盧家大屋 · 玫瑰堂",
+      "street_sign_zh": "議事亭前地",
+      "street_sign_pt": "LARGO DO SENADO",
+      "walking_minutes": 18,
+      "highlight_quote": "踩上手工敲砌的黑白海浪碎石路，別錯過藏在熱鬧巷弄裡的青花瓷花園與彩色滿洲窗。",
       "ad_zone": "central",
       "topics": [
-        "地名冷知識",
-        "青花瓷彩蛋",
-        "近期活動"
+        "青花瓷後花園",
+        "三街華商",
+        "滿洲窗與板樟堂"
       ],
-      "title": "議事亭與玫瑰堂：為什麼老街坊堅持叫它「板樟堂」？",
-      "summary": "踩在手工敲出的黑白波浪碎石路上，聊聊市政署大樓裡隱藏的葡式青花瓷秘密花園，以及木板搭成黃金教堂的有趣典故！",
+      "title": "議事亭前地巡禮：從民政總署、仁慈堂、大堂與盧家大屋到玫瑰堂",
+      "summary": "一次串起澳門中區密度最高的 9 處世遺：議事亭前地、民政總署大樓、三街會館、仁慈堂大樓、大堂前地與大堂、盧家大屋、板樟堂前地及玫瑰堂。",
       "language": "普通話",
-      "duration_sec": 124.38,
+      "duration_sec": 109.17,
       "audio_url": "./audio/ep04.mp3",
       "location": {
         "name": "議事亭前地",
@@ -298,27 +624,133 @@
         "evt-live-2",
         "evt-live-4"
       ],
+      "transcript": [
+        {
+          "index": 0,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "一走進議事亭前地，滿滿的熱鬧煙火氣撲面而來！腳下這片黑白波浪碎石路，竟然全是當年葡萄牙師傅手工敲出來的。",
+          "start_sec": 0.0,
+          "end_sec": 10.49
+        },
+        {
+          "index": 1,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "對呀！而且馬路對面的民政總署大樓，現在叫市政署大樓，千萬別錯過走進去免費看葡式青花瓷磚牆跟小後花園。",
+          "start_sec": 10.81,
+          "end_sec": 22.21
+        },
+        {
+          "index": 2,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "往西邊巷口轉兩步還有座青磚廟宇三街會館，以前是三條華人商街的議事中心，跟對面葡式市政廳隔街相望超有意思！",
+          "start_sec": 22.53,
+          "end_sec": 33.5
+        },
+        {
+          "index": 3,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "廣場東側那棟純白色拱廊就是仁慈堂大樓，一五六九年創立的中國最早西式慈善機構，二樓露台拍廣場視野一絕。",
+          "start_sec": 33.82,
+          "end_sec": 43.97
+        },
+        {
+          "index": 4,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "從仁慈堂旁邊的小路往上走兩分鐘，原來還藏著一片超安靜的大堂前地，正對著澳門教區的主教座堂——大堂！",
+          "start_sec": 44.29,
+          "end_sec": 54.18
+        },
+        {
+          "index": 5,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "沒錯，過去歷任澳督上任都要到大堂行禮。順著旁邊大堂巷走下來，左邊青磚老門就是晚清富商的盧家大屋。",
+          "start_sec": 54.5,
+          "end_sec": 64.77
+        },
+        {
+          "index": 6,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "走進盧家大屋真的驚呆！廣府三進天井格局配上繽紛的彩色滿洲窗、西式百葉跟灰塑天花，陽光透進來美得像萬花筒。",
+          "start_sec": 65.09,
+          "end_sec": 76.51
+        },
+        {
+          "index": 7,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "巷口順路買份熱騰騰的牛雜，再走兩步就回到板樟堂前地，眼前這棟鵝黃配墨綠百葉窗的教堂就是玫瑰堂！",
+          "start_sec": 76.83,
+          "end_sec": 86.72
+        },
+        {
+          "index": 8,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "我知道！因為四百多年前最初是用樟木板蓋的，所以才叫板樟堂，而且澳門第一份近代報紙竟然也是在裡面印的！",
+          "start_sec": 87.04,
+          "end_sec": 97.29
+        },
+        {
+          "index": 9,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "內行喔！有時間別忘記上玫瑰堂後方的三層聖物寶庫看看。中區這九處世遺十八分鐘串起來超充實，下一站直奔大三巴！",
+          "start_sec": 97.61,
+          "end_sec": 109.17
+        }
+      ],
       "cards": [
         {
           "id": "ep04-poi-1",
           "type": "poi",
-          "trigger_index": 3,
-          "trigger_sec": 29.88,
-          "badge": "隱藏秘境",
-          "title": "市政署大樓 · 青花瓷牆與後花園",
-          "subtitle": "免費入內欣賞百年葡式藍白瓷磚與鬧中取靜的南歐中庭噴泉",
-          "meta": "議事亭正對面 · 避暑拍照首選",
-          "cta_label": "導航前往",
-          "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%B8%82%E6%94%BF%E7%BD%B2%E5%A4%A7%E6%A8%93"
+          "trigger_index": 0,
+          "trigger_sec": 0.0,
+          "badge": "城市心臟",
+          "title": "議事亭前地",
+          "subtitle": "黑白波浪葡式碎石廣場，周邊匯聚仁慈堂大樓與三街會館",
+          "meta": "中區起點 · 建議早晚拍攝避人潮",
+          "cta_label": "打開地圖",
+          "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E8%AD%B0%E4%BA%8B%E4%BA%AD%E5%89%8D%E5%9C%B0"
         },
         {
           "id": "ep04-poi-2",
           "type": "poi",
+          "trigger_index": 1,
+          "trigger_sec": 10.81,
+          "badge": "青花瓷秘境",
+          "title": "民政總署大樓",
+          "subtitle": "現市政署大樓，必看葡式藍白瓷磚壁畫與鬧中取靜的後花園",
+          "meta": "免費入內 · 議事亭正對面",
+          "cta_label": "打開地圖",
+          "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%B8%82%E6%94%BF%E7%BD%B2%E5%A4%A7%E6%A8%93"
+        },
+        {
+          "id": "ep04-poi-3",
+          "type": "poi",
           "trigger_index": 5,
-          "trigger_sec": 54.64,
-          "badge": "巴洛克地標",
-          "title": "玫瑰堂（板樟堂）與聖物寶庫",
-          "subtitle": "明黃色立面與墨綠百葉窗，後方鐘樓三層珍藏百年銀器與木雕",
+          "trigger_sec": 54.5,
+          "badge": "彩窗名宅",
+          "title": "盧家大屋",
+          "subtitle": "廣府三進大宅揉合彩色滿洲窗與西式灰塑，就在大堂前地旁",
+          "meta": "免費參觀 · 鄰近大堂與牛雜街",
+          "cta_label": "打開地圖",
+          "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E7%9B%A7%E5%AE%B6%E5%A4%A7%E5%B1%8B"
+        },
+        {
+          "id": "ep04-poi-4",
+          "type": "poi",
+          "trigger_index": 7,
+          "trigger_sec": 76.83,
+          "badge": "巴洛克教堂",
+          "title": "玫瑰堂",
+          "subtitle": "板樟堂前地明黃地標，後方三層聖物寶庫珍藏百年宗教文物",
           "meta": "免費參觀 · 距議事亭步行 3 分鐘",
           "cta_label": "打開地圖",
           "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E7%8E%AB%E7%91%B0%E5%A0%82"
@@ -329,22 +761,26 @@
       "id": "ep05",
       "order": 5,
       "number": "EP 05",
-      "route_tag": "大三巴片區",
-      "attraction_name": "大三巴牌坊與大炮台",
+      "route_tag": "大三巴與舊城防線",
+      "attraction_name": "大三巴 · 哪吒廟 · 舊城牆 · 大炮台",
+      "street_sign_zh": "大三巴街",
+      "street_sign_pt": "RUA DE SÃO PAULO",
+      "walking_minutes": 16,
+      "highlight_quote": "拍完大三巴正面別急著走，轉個身就是哪吒廟、四百年夯土舊城牆與大炮台視野。",
       "ad_zone": "central",
       "topics": [
-        "火災八卦",
-        "浮雕彩蛋",
-        "近期活動"
+        "浮雕漢字彩蛋",
+        "中西一牆之隔",
+        "四百年舂牆"
       ],
-      "title": "大三巴神秘彩蛋：被燒過三次？牆上還藏著七頭蛇與神射手傳說！",
-      "summary": "別只拍完正面合照就離開！帶你找大三巴牆上令人驚掉下巴的東西方混搭雕刻，再聽大炮台當年一炮定勝負的歷史名場面。",
+      "title": "大三巴街探索：牌坊浮雕密碼、哪吒廟、舊城牆遺址與大炮台",
+      "summary": "走上耶穌會紀念廣場 68 級石階解鎖大三巴牌坊雕刻彩蛋，轉進側面探訪一牆之隔的哪吒廟與四百年舊城牆遺址，最後搭手扶梯登頂大炮台。",
       "language": "普通話",
-      "duration_sec": 136.25,
+      "duration_sec": 111.99,
       "audio_url": "./audio/ep05.mp3",
       "location": {
         "name": "大三巴牌坊",
-        "district": "耶穌會紀念廣場 · 柿山",
+        "district": "花王堂區 · 耶穌會紀念廣場",
         "lat": 22.1974,
         "lng": 113.5408,
         "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%A4%A7%E4%B8%89%E5%B7%B4%E7%89%8C%E5%9D%8A"
@@ -352,28 +788,142 @@
       "related_event_ids": [
         "evt-live-1"
       ],
+      "transcript": [
+        {
+          "index": 0,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "沿著飄滿肉乾香的大三巴街走上耶穌會紀念廣場，仰望這六十八級石階頂端的大三巴牌坊，真的百看不膩！",
+          "start_sec": 0.0,
+          "end_sec": 9.38
+        },
+        {
+          "index": 1,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "說真的，它其實是聖保祿教堂歷經三次大火後僅存的花崗岩前壁，一八三五年還是因為廚房失火把木頭全燒光了。",
+          "start_sec": 9.7,
+          "end_sec": 20.22
+        },
+        {
+          "index": 2,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "但我最愛細看第三跟第四層雕刻！歐洲巴洛克架構裡竟然藏著中式石獅子、菊花、漢字銘文，甚至還有七頭蛇！",
+          "start_sec": 20.54,
+          "end_sec": 30.88
+        },
+        {
+          "index": 3,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "拍完正面千萬別轉身就走，一定要繞到背面參觀地下墓室，然後再往牌坊左側斜坡多走十步！",
+          "start_sec": 31.2,
+          "end_sec": 39.91
+        },
+        {
+          "index": 4,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "哇，這裡竟然緊貼著一座超迷你的中式哪吒廟！西洋大教堂遺址跟傳統中式小廟只隔一道牆，太神奇了。",
+          "start_sec": 40.23,
+          "end_sec": 50.1
+        },
+        {
+          "index": 5,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "當年為了求神驅除鼠疫建的，小巧卻香火不斷。而且再往哪吒廟後面一瞄，那堵灰黃色的土牆就是舊城牆遺址！",
+          "start_sec": 50.42,
+          "end_sec": 60.45
+        },
+        {
+          "index": 6,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "我湊近看牆體裡居然混著碎石、細砂跟稻草！這是四百年前的「舂牆」夯土技術對吧？居然比水泥還耐用。",
+          "start_sec": 60.77,
+          "end_sec": 70.51
+        },
+        {
+          "index": 7,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "沒錯！看完舊城牆，順路往大三巴右側搭手扶梯上柿山，三分鐘就能輕鬆登頂十七世紀建起來的大炮台。",
+          "start_sec": 70.83,
+          "end_sec": 81.27
+        },
+        {
+          "index": 8,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "一上平台視野直接打開！聽說一六二二年荷蘭艦隊打過來，就是神父在這兒開了一炮打中對方火藥庫才逆轉戰局的？",
+          "start_sec": 81.59,
+          "end_sec": 92.1
+        },
+        {
+          "index": 9,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "正是！現在把古炮炮口對準遠處金色的新葡京大樓拍一張，新舊澳門一次同框，順道還能進澳門博物館吹冷氣。",
+          "start_sec": 92.42,
+          "end_sec": 102.55
+        },
+        {
+          "index": 10,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "這十六分鐘走完大三巴核心防線超充實，壓軸最後一集咱們往北端白鴿巢一路登頂東望洋燈塔！",
+          "start_sec": 102.87,
+          "end_sec": 111.99
+        }
+      ],
       "cards": [
         {
           "id": "ep05-poi-1",
           "type": "poi",
-          "trigger_index": 3,
-          "trigger_sec": 36.43,
-          "badge": "必看彩蛋",
-          "title": "大三巴牌坊與後方墓室",
-          "subtitle": "細看漢字與七頭蛇石雕，繞至背面參觀免費天主教藝術博物館",
-          "meta": "全天開放 · 建議清晨或傍晚避人潮",
-          "cta_label": "導航前往",
+          "trigger_index": 0,
+          "trigger_sec": 0.0,
+          "badge": "必訪地標",
+          "title": "大三巴牌坊",
+          "subtitle": "耶穌會紀念廣場 68 級石階頂端，細看五層東西合璧浮雕與後方墓室",
+          "meta": "全天開放 · 建議繞至背面參觀",
+          "cta_label": "打開地圖",
           "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%A4%A7%E4%B8%89%E5%B7%B4%E7%89%8C%E5%9D%8A"
         },
         {
           "id": "ep05-poi-2",
           "type": "poi",
+          "trigger_index": 4,
+          "trigger_sec": 40.23,
+          "badge": "中西比鄰",
+          "title": "哪吒廟",
+          "subtitle": "1888 年驅疫所建中式小廟，與大三巴僅一牆之隔的奇特風景",
+          "meta": "大三巴左側步行 1 分鐘 · 免費入場",
+          "cta_label": "打開地圖",
+          "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%93%AA%E5%90%92%E5%BB%9F+%E5%A4%A7%E4%B8%89%E5%B7%B4"
+        },
+        {
+          "id": "ep05-poi-3",
+          "type": "poi",
           "trigger_index": 5,
-          "trigger_sec": 62.73,
-          "badge": "神級機位",
-          "title": "大炮台與澳門博物館",
-          "subtitle": "從大三巴右側搭手扶梯直上，拍古炮瞄準新葡京經典同框照",
-          "meta": "炮台平台免費 · 視野極佳",
+          "trigger_sec": 50.42,
+          "badge": "四百年夯土",
+          "title": "舊城牆遺址",
+          "subtitle": "哪吒廟後方現存 18.5 米古城殘牆，見證泥砂蠔殼粉「舂牆」工藝",
+          "meta": "全天開放 · 緊鄰哪吒廟",
+          "cta_label": "打開地圖",
+          "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E8%88%8A%E5%9F%8E%E7%89%86%E9%81%BA%E5%9D%80"
+        },
+        {
+          "id": "ep05-poi-4",
+          "type": "poi",
+          "trigger_index": 7,
+          "trigger_sec": 70.83,
+          "badge": "古堡視野",
+          "title": "大炮台",
+          "subtitle": "柿山之巔防禦堡壘，捕捉古炮瞄準新葡京經典視角並順逛澳門博物館",
+          "meta": "可由大三巴旁手扶梯輕鬆登頂",
           "cta_label": "打開地圖",
           "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%A4%A7%E7%82%AE%E5%8F%B0"
         }
@@ -383,22 +933,26 @@
       "id": "ep06",
       "order": 6,
       "number": "EP 06",
-      "route_tag": "松山高點",
-      "attraction_name": "東望洋炮台與百年燈塔",
+      "route_tag": "北端花園與半島之巔",
+      "attraction_name": "白鴿巢 · 東方基金會 · 基督教墳場 · 東望洋",
+      "street_sign_zh": "東望洋斜巷",
+      "street_sign_pt": "CALÇADA DA GUIA",
+      "walking_minutes": 22,
+      "highlight_quote": "從浪漫花王堂與靜謐百年莊園出發，再搭最短松山纜車登頂百年燈塔看日落。",
       "ad_zone": "heights",
       "topics": [
-        "颱風冷知識",
-        "神秘壁畫",
-        "近期活動"
+        "花王堂婚禮",
+        "錢納利與馬禮遜",
+        "百年燈塔壁畫"
       ],
-      "title": "東望洋登頂秘訣：幾塊錢搭最短纜車，揭開差點消失的麒麟天使壁畫！",
-      "summary": "教你搭超可愛的松山迷你纜車輕鬆登頂澳門最高點，聽百年燈塔掛風球的往事，以及聖母雪地殿裡震驚考古界的神秘密碼。",
+      "title": "北端秘境到東望洋之巔：聖安多尼教堂、東方基金會、基督教墳場與東望洋燈塔",
+      "summary": "漫步白鴿巢前地周邊三座最清幽的世遺——花王堂聖安多尼教堂、東方基金會會址與基督教墳場，最後搭松山纜車登頂東望洋炮台及燈塔收尾。",
       "language": "普通話",
-      "duration_sec": 125.22,
+      "duration_sec": 106.27,
       "audio_url": "./audio/ep06.mp3",
       "location": {
-        "name": "東望洋炮台與燈塔",
-        "district": "松山山頂 · 半島最高點",
+        "name": "東望洋炮台及燈塔",
+        "district": "花王堂區 → 松山最高點",
         "lat": 22.1966,
         "lng": 113.5494,
         "maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E6%9D%B1%E6%9C%9B%E6%B4%8B%E7%82%AE%E5%8F%B0"
@@ -406,30 +960,136 @@
       "related_event_ids": [
         "evt-live-3"
       ],
+      "transcript": [
+        {
+          "index": 0,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "來到歷史城區最後一集！從大三巴往北走五分鐘，就能躲開人潮，來到充滿老街坊生活感的白鴿巢前地。",
+          "start_sec": 0.0,
+          "end_sec": 9.53
+        },
+        {
+          "index": 1,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "轉角先會遇見澳門三大古堂之一的聖安多尼教堂。因為聖安多尼保佑婚姻，以前葡人常來這兒辦婚禮，老街坊就叫它「花王堂」！",
+          "start_sec": 9.85,
+          "end_sec": 20.55
+        },
+        {
+          "index": 2,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "花王堂這名字也太浪漫了吧！再往前走幾步，白鴿巢公園旁邊這棟白色兩層歐式別墅，就是東方基金會會址嗎？",
+          "start_sec": 20.87,
+          "end_sec": 31.17
+        },
+        {
+          "index": 3,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "對，兩百五十年前是葡籍富商的豪華莊園，還曾租給英國東印度公司，院子草坪跟畫廊都可以免費進去散步。",
+          "start_sec": 31.49,
+          "end_sec": 40.97
+        },
+        {
+          "index": 4,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "緊鄰隔壁大門的就是基督教墳場，裡面那座馬禮遜教堂可是澳門最早的新教禮拜堂，氣氛特別莊重清幽。",
+          "start_sec": 41.29,
+          "end_sec": 50.7
+        },
+        {
+          "index": 5,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "沒錯，第一位把聖經翻成中文的傳教士馬禮遜，還有英國大畫家錢納利都長眠在這裡，愛看近代史的人會很有感觸。",
+          "start_sec": 51.02,
+          "end_sec": 61.14
+        },
+        {
+          "index": 6,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "逛完北端三座花園世遺，咱們往東散步去二龍喉公園搭松山纜車，一分多鐘輕鬆衝上最高點——東望洋炮台及燈塔！",
+          "start_sec": 61.46,
+          "end_sec": 72.19
+        },
+        {
+          "index": 7,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "這座紅頂白身的燈塔一八六五年就開始點燈，是中國海岸第一座現代燈塔，以前颱風天全澳門都抬頭看它掛幾號風球。",
+          "start_sec": 72.51,
+          "end_sec": 82.74
+        },
+        {
+          "index": 8,
+          "speaker": "host_a",
+          "speaker_name": "阿欣",
+          "text": "其實很多人會忽略旁邊小小的聖母雪地殿聖堂，裡頭藏著三百多年前中式獅子配西洋天使的濕壁畫，千萬別錯過，記得不能拍照喔！",
+          "start_sec": 83.06,
+          "end_sec": 94.86
+        },
+        {
+          "index": 9,
+          "speaker": "host_b",
+          "speaker_name": "阿明",
+          "text": "站在松山山頂吹風看跨海大橋跟日落，二十二座古建築跟八個前地咱們六集全部走透了，祝大家在澳門逛得開心，下回見！",
+          "start_sec": 95.18,
+          "end_sec": 106.27
+        }
+      ],
       "cards": [
         {
           "id": "ep06-poi-1",
           "type": "poi",
           "trigger_index": 1,
-          "trigger_sec": 10.33,
-          "badge": "省力秘訣",
-          "title": "松山纜車（二龍喉公園站）",
-          "subtitle": "只需約 80 秒即可輕鬆登頂松山，俯瞰林蔭步道與城景",
-          "meta": "票價親民 · 週一例行維護休息",
-          "cta_label": "導航前往",
-          "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E6%9D%BE%E5%B1%B1%E7%BA%9C%E8%BB%8A"
+          "trigger_sec": 9.85,
+          "badge": "浪漫花王堂",
+          "title": "聖安多尼教堂",
+          "subtitle": "白鴿巢前地旁三大古堂之一，以傳統婚禮獲稱「花王堂」",
+          "meta": "距大三巴步行約 6 分鐘 · 免費參觀",
+          "cta_label": "打開地圖",
+          "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E8%81%96%E5%AE%89%E5%A4%9A%E5%B0%BC%E6%95%99%E5%A0%82"
         },
         {
           "id": "ep06-poi-2",
           "type": "poi",
-          "trigger_index": 3,
-          "trigger_sec": 35.09,
-          "badge": "百年燈塔",
-          "title": "東望洋燈塔與聖母雪地殿聖堂",
-          "subtitle": "中國海岸第一座現代燈塔，聖堂內珍藏中西合璧珍貴濕壁畫",
-          "meta": "聖堂內部請保持安靜且勿拍照",
+          "trigger_index": 2,
+          "trigger_sec": 20.87,
+          "badge": "百年莊園",
+          "title": "東方基金會會址",
+          "subtitle": "18 世紀白色歐式莊園與藝廊，昔日英國東印度公司駐澳門辦事處",
+          "meta": "白鴿巢前地 13 號 · 免費入園",
           "cta_label": "打開地圖",
-          "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E6%9D%B1%E6%9C%9B%E6%B4%8B%E7%87%88%E5%A1%94"
+          "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E6%9D%B1%E6%96%B9%E5%9F%BA%E9%87%91%E6%9C%83%E6%9C%83%E5%9D%80"
+        },
+        {
+          "id": "ep06-poi-3",
+          "type": "poi",
+          "trigger_index": 4,
+          "trigger_sec": 41.29,
+          "badge": "歷史墓園",
+          "title": "基督教墳場",
+          "subtitle": "內設澳門首座新教馬禮遜教堂，畫家錢納利與馬禮遜長眠地",
+          "meta": "東方基金會旁 · 請保持安靜莊重",
+          "cta_label": "打開地圖",
+          "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E5%9F%BA%E7%9D%A3%E6%95%99%E5%A2%B3%E5%A0%B4"
+        },
+        {
+          "id": "ep06-poi-4",
+          "type": "poi",
+          "trigger_index": 6,
+          "trigger_sec": 61.46,
+          "badge": "半島最高點",
+          "title": "東望洋炮台及燈塔",
+          "subtitle": "中國海岸第一座現代燈塔，必看聖母雪地殿珍貴中西合璧壁畫",
+          "meta": "建議由二龍喉公園搭松山纜車登頂",
+          "cta_label": "打開地圖",
+          "cta_url": "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80+%E6%9D%B1%E6%9C%9B%E6%B4%8B%E7%82%AE%E5%8F%B0"
         }
       ]
     }
