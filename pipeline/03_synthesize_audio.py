@@ -12,6 +12,7 @@ import asyncio
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -21,11 +22,13 @@ from typing import Any
 from urllib.parse import quote_plus
 
 import edge_tts
+import zhconv
 
 AudioSegment: Any = None
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = PROJECT_ROOT / "data" / "scripts"
+PRONUNCIATION_PATH = Path(__file__).resolve().parent / "tts_pronunciation.json"
 BUILD_CACHE_PATH = PROJECT_ROOT / "data" / "build_cache.json"
 AUDIO_DIR = PROJECT_ROOT / "web" / "audio"
 EPISODES_JSON_PATH = PROJECT_ROOT / "web" / "data" / "episodes.json"
@@ -168,14 +171,43 @@ def ensure_ffmpeg_available() -> None:
     print(f"[03_synthesize_audio] Using ffmpeg: {ffmpeg_path}")
 
 
-def compute_content_hash(dialogue: list[dict[str, Any]]) -> str:
-    """Compute stable SHA-256 content hash over dialogue text + voice/audio settings."""
+def load_pronunciation_rules() -> dict[str, str]:
+    """Load pipeline/tts_pronunciation.json and normalize keys to zh-cn for reliable matching."""
+    if not PRONUNCIATION_PATH.is_file():
+        return {}
+    raw = json.loads(PRONUNCIATION_PATH.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise SystemExit(f"[03_synthesize_audio] Invalid JSON object in {PRONUNCIATION_PATH}")
+    normalized: dict[str, str] = {}
+    for k, v in raw.items():
+        if not isinstance(k, str) or not isinstance(v, str) or not k.strip():
+            continue
+        key_cn = zhconv.convert(k.strip(), "zh-cn")
+        normalized[key_cn] = v.strip()
+    return normalized
+
+
+def build_tts_text(display_text: str, rules: dict[str, str]) -> str:
+    """Convert Traditional Chinese display text to zh-cn and apply longest-first pronunciation fixes."""
+    simplified = zhconv.convert(display_text, "zh-cn")
+    if not rules:
+        return simplified
+    sorted_keys = sorted(rules.keys(), key=len, reverse=True)
+    pattern = re.compile("|".join(re.escape(k) for k in sorted_keys))
+    return pattern.sub(lambda m: rules[m.group(0)], simplified)
+
+
+def compute_content_hash(dialogue: list[dict[str, Any]], tts_texts: list[str]) -> str:
+    """Compute stable SHA-256 content hash over display dialogue, post-pronunciation TTS texts, & voice settings.
+    Updating tts_pronunciation.json automatically invalidates only episodes whose TTS text changes.
+    """
     payload = json.dumps(
         {
             "voices": VOICE_CONFIG,
             "pause_ms": PAUSE_MS,
             "bitrate": MP3_BITRATE,
             "dialogue": dialogue,
+            "tts_texts": tts_texts,
         },
         ensure_ascii=False,
         sort_keys=True,
@@ -229,11 +261,13 @@ def is_valid_cached_transcript(cached_transcript: Any, expected_len: int) -> boo
 async def build_or_reuse_episode(
     script: dict[str, Any],
     cache: dict[str, Any],
+    pronunciation_rules: dict[str, str],
     force: bool,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     ep_id = script["id"]
     dialogue: list[dict[str, Any]] = script["dialogue"]
-    content_hash = compute_content_hash(dialogue)
+    tts_texts = [build_tts_text(str(turn["text"]).strip(), pronunciation_rules) for turn in dialogue]
+    content_hash = compute_content_hash(dialogue, tts_texts)
     output_mp3 = AUDIO_DIR / f"{ep_id}.mp3"
 
     cached = cache.get(ep_id)
@@ -264,9 +298,14 @@ async def build_or_reuse_episode(
             for idx, turn in enumerate(dialogue):
                 speaker = turn["speaker"]
                 cfg = VOICE_CONFIG[speaker]
-                text = str(turn["text"]).strip()
+                display_text = str(turn["text"]).strip()
+                tts_text = tts_texts[idx]
+                simplified_raw = zhconv.convert(display_text, "zh-cn")
+                if tts_text != simplified_raw:
+                    print(f"  - [{ep_id} #{idx:02d}] Pronunciation override applied -> {tts_text}")
+
                 line_mp3 = tmp_path / f"{ep_id}_{idx:03d}.mp3"
-                await synthesize_line(text=text, voice=cfg["voice"], rate=cfg["rate"], out_file=line_mp3)
+                await synthesize_line(text=tts_text, voice=cfg["voice"], rate=cfg["rate"], out_file=line_mp3)
 
                 segment = AudioSegment.from_file(str(line_mp3), format="mp3")
                 start_ms = cursor_ms
@@ -277,7 +316,7 @@ async def build_or_reuse_episode(
                         "index": idx,
                         "speaker": speaker,
                         "speaker_name": cfg["name"],
-                        "text": text,
+                        "text": display_text,
                         "start_sec": round(start_ms / 1000.0, 2),
                         "end_sec": round(end_ms / 1000.0, 2),
                     }
@@ -385,6 +424,8 @@ def parse_args() -> argparse.Namespace:
 
 async def run_async(only_eps: set[str] | None, force: bool) -> None:
     ensure_ffmpeg_available()
+    pronunciation_rules = load_pronunciation_rules()
+    print(f"[03_synthesize_audio] Loaded {len(pronunciation_rules)} pronunciation rules from {PRONUNCIATION_PATH.name}")
 
     script_files = sorted(SCRIPTS_DIR.glob("ep*.json"))
     if only_eps:
@@ -414,7 +455,7 @@ async def run_async(only_eps: set[str] | None, force: bool) -> None:
 
     for script_path in script_files:
         script = json.loads(script_path.read_text(encoding="utf-8"))
-        ep_entry, cache = await build_or_reuse_episode(script, cache, force=force)
+        ep_entry, cache = await build_or_reuse_episode(script, cache, pronunciation_rules, force=force)
         existing_by_id[ep_entry["id"]] = ep_entry
 
     ordered_episodes = sorted(existing_by_id.values(), key=lambda x: (x.get("order", 99), x["id"]))

@@ -21,6 +21,7 @@ let originPoint = null, nearest = false, geoRequest = 0;
 let points = [], activePoi = null, defaultStub = "", promoLabel = "";
 let cues = [], activeCue = -1, anchorIndex = 0;
 let seeking = null, blobUrl = "", blobRequest = null, generation = 0, scrubbing = null;
+let playAttempt = 0;
 
 function node(tag, className = "", value = "") {
   const element = document.createElement(tag);
@@ -579,11 +580,15 @@ function sync(natural = false) {
 
 function playback() {
   const playing = !audio.paused && !audio.ended;
-  $("btn-play").setAttribute("aria-pressed", playing);
-  $("btn-play").setAttribute("aria-label", playing ? "暫停" : audio.ended ? "重新播放" : "播放");
+  const pending = audio.paused && seeking?.play;
+  $("btn-play").setAttribute("aria-pressed", !!(playing || pending));
+  $("btn-play").setAttribute("aria-label", pending ? "取消跳轉後播放" : playing ? "暫停" : audio.ended ? "重新播放" : "播放");
   const selected = document.querySelector(".episode .selected");
   if (selected) selected.textContent = playing ? "✓ 正在聽" : "✓ 已選";
-  if (session) session.playbackState = audio.ended ? "none" : playing ? "playing" : "paused";
+  // Some embedded browsers expose only part of Media Session.
+  try {
+    if (session) session.playbackState = audio.ended ? "none" : playing ? "playing" : "paused";
+  } catch { /* Local controls remain authoritative. */ }
   updatePosition();
 }
 
@@ -598,29 +603,38 @@ function watchCue() {
 }
 
 function play() {
-  const id = generation;
+  const attempt = ++playAttempt;
+  if (seeking) {
+    seeking.play = true;
+    if (seeking.waiting) return playback();
+  }
   $("audio-notice").textContent = "";
-  if (seeking) seeking.play = true;
   if (audio.error) {
+    cancelDownload();
     if (blobUrl) URL.revokeObjectURL(blobUrl);
     blobUrl = "";
-    blobRequest = null;
     loadSource(episode.audio_url);
   }
   // Use the same inline audio element and invoke play inside the user gesture on Safari.
   audio.play()?.catch(err => {
-    if (id !== generation || err.name === "AbortError") return;
-    $("audio-notice").textContent = "請再點一下播放鍵以開始收聽。";
+    if (attempt !== playAttempt || err.name === "AbortError" || audio.error) return;
+    if (seeking) seeking.play = false;
+    $("audio-notice").textContent = err.name === "NotAllowedError"
+      ? "請點播放鍵。若仍受限，請用系統瀏覽器開啟。"
+      : "播放中斷，請點播放鍵重試。";
     playback();
   });
 }
 
 function pause() {
+  ++playAttempt;
   if (seeking) seeking.play = false;
   audio.pause();
+  playback();
 }
 
 function loadSource(src) {
+  ++generation;
   audio.src = src;
   audio.defaultPlaybackRate = rate;
   audio.load();
@@ -633,15 +647,22 @@ function clearSeek() {
 }
 
 function failSeek() {
+  cancelDownload();
   clearSeek();
   progress(audio.currentTime);
   sync();
+  playback();
   $("audio-notice").textContent = "未能跳轉，請重試。";
 }
 
 function finishSeek() {
   if (audio.seeking || (seeking && !seeking.applied)) return;
   const request = seeking;
+  if (request && Math.abs(audio.currentTime - request.target) > .5) {
+    // A WebView can report a seekable range but silently ignore the assignment.
+    if (!blobUrl) return seekWithBlob(request);
+    return failSeek();
+  }
   clearSeek();
   sync();
   updatePosition();
@@ -652,38 +673,53 @@ function applySeek() {
   if (!seeking || !audio.readyState || seeking.waiting || seeking.applied) return;
   try {
     seeking.applied = true;
-    audio.currentTime = clamp(seeking.target, duration() || Infinity);
+    seeking.target = clamp(seeking.target, duration() || Infinity);
+    audio.currentTime = seeking.target;
     if (!audio.seeking) finishSeek();
-  } catch { failSeek(); }
+  } catch {
+    if (!blobUrl && seeking) seekWithBlob(seeking);
+    else failSeek();
+  }
+}
+
+function cancelDownload() {
+  blobRequest?.controller.abort();
+  blobRequest = null;
 }
 
 function fetchAudio() {
   if (!blobRequest) {
-    blobRequest = fetch(episode.audio_url).then(response => {
-      if (!response.ok) throw Error("audio");
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    const promise = fetch(episode.audio_url, { signal: controller.signal }).then(response => {
+      if (!response.ok || /text\/html/i.test(response.headers.get("content-type"))) throw Error("audio");
       return response.blob();
+    }).finally(() => {
+      clearTimeout(timeout);
+      if (blobRequest?.controller === controller) blobRequest = null;
     });
+    blobRequest = { controller, promise };
   }
-  return blobRequest;
+  return blobRequest.promise;
 }
 
 // A browser that rejects a server's non-range response may fail before metadata.
 // Retry once as a local object URL, keeping the same element for Safari.
 async function sourceFailed() {
+  if (!audio.error || seeking?.waiting) return;
   const id = generation;
   const resume = seeking?.play ?? !audio.paused;
   if (!blobUrl) {
     try {
       const blob = await fetchAudio();
-      if (generation !== id || blobUrl) return;
+      if (generation !== id || blobUrl || seeking?.waiting) return;
       blobUrl = URL.createObjectURL(blob);
       if (seeking) seeking.applied = false;
       loadSource(blobUrl);
-      if (seeking?.play ?? resume) play();
+      if (!seeking && resume) play();
       return;
     } catch {
-      if (generation !== id) return;
-      blobRequest = null;
+      if (generation !== id || seeking?.waiting) return;
     }
   }
   clearSeek();
@@ -691,39 +727,45 @@ async function sourceFailed() {
   $("audio-notice").textContent = "音檔未能載入，點播放鍵重試。";
 }
 
-async function seekToPosition(seconds, startPlaying = false) {
+// Never play the old position while the full MP3 is being fetched. Only the
+// latest request may install the blob; loadedmetadata applies its target.
+async function seekWithBlob(request) {
+  request.waiting = true;
+  request.applied = false;
+  ++playAttempt;
+  audio.pause();
+  playback();
+  $("audio-notice").textContent = "正在載入指定段落…";
+  try {
+    const blob = await fetchAudio();
+    if (seeking !== request) return;
+    blobUrl = URL.createObjectURL(blob);
+    loadSource(blobUrl);
+    request.waiting = false;
+    $("audio-notice").textContent = "";
+    applySeek();
+  } catch {
+    if (seeking === request) failSeek();
+  }
+}
+
+function seekToPosition(seconds, startPlaying = false) {
   if (!finite(seconds)) return;
   const target = clamp(seconds, duration() || Infinity);
   const resume = startPlaying || (seeking?.play ?? !audio.paused);
   clearSeek();
   const request = { target, play: resume, applied: false, waiting: false };
   seeking = request;
-  request.timer = setTimeout(failSeek, 12000);
+  request.timer = setTimeout(() => { if (seeking === request) failSeek(); }, 12000);
   $("audio-notice").textContent = "";
-  if (startPlaying && audio.paused) play();
   // Python's basic HTTP server may return a full MP3 for a Range request.
   let inRange = target === 0;
   for (let i = 0; i < audio.seekable.length; i++) {
     if (audio.seekable.start(i) <= target && audio.seekable.end(i) >= target) inRange = true;
   }
-  if (!inRange && !blobUrl) {
-    request.waiting = true;
-    try {
-      const blob = await fetchAudio();
-      if (seeking !== request) return;
-      if (!blobUrl) {
-        blobUrl = URL.createObjectURL(blob);
-        loadSource(blobUrl);
-        if (request.play) play();
-      }
-    } catch {
-      if (seeking !== request) return;
-      blobRequest = null;
-      if (!audio.readyState) return failSeek();
-    }
-    request.waiting = false;
-  }
+  if (!inRange && !blobUrl) return seekWithBlob(request);
   applySeek();
+  if (resume && audio.paused && seeking === request && !request.waiting) play();
 }
 
 function skip(delta) {
@@ -802,7 +844,9 @@ function choose(ep, autoplay = seeking?.play ?? !audio.paused) {
     if (autoplay && audio.paused) play();
     return;
   }
-  ++generation;
+  ++playAttempt;
+  cancelAnimationFrame(frame);
+  cancelDownload();
   clearSeek();
   clearTimeout(idleTimer);
   stopMotion();
@@ -810,8 +854,8 @@ function choose(ep, autoplay = seeking?.play ?? !audio.paused) {
   audio.pause();
   if (blobUrl) URL.revokeObjectURL(blobUrl);
   blobUrl = "";
-  blobRequest = null;
   episode = ep;
+  $("drawer-body").scrollTop = 0;
   $("audio-notice").textContent = "";
   $("language").textContent = label(ep.language, catalog.site?.language, "語音導覽");
   $("number").textContent = ep.number;
@@ -819,13 +863,15 @@ function choose(ep, autoplay = seeking?.play ?? !audio.paused) {
   $("pt").textContent = ep.pt;
   $("sign").setAttribute("aria-label", join("選集", ep.number, ep.zh, ep.pt));
   loadSource(ep.audio_url);
-  if (session && window.MediaMetadata) {
-    session.metadata = new MediaMetadata({
-      title: ep.title,
-      artist: join(catalog.hosts?.host_a?.name, catalog.hosts?.host_b?.name, ep.language),
-      album: join(catalog.site?.title, ep.zh)
-    });
-  }
+  try {
+    if (session && window.MediaMetadata) {
+      session.metadata = new MediaMetadata({
+        title: ep.title,
+        artist: join(catalog.hosts?.host_a?.name, catalog.hosts?.host_b?.name, ep.language),
+        album: join(catalog.site?.title, ep.zh)
+      });
+    }
+  } catch { /* Missing lock-screen support must not interrupt episode setup. */ }
   showEpisodes();
   showTickets();
   showReading();
@@ -838,7 +884,7 @@ function choose(ep, autoplay = seeking?.play ?? !audio.paused) {
 function mediaReady() {
   const d = duration();
   if (d && cues.some(c => c.start_sec >= d || c.end_sec > d)) showReading();
-  for (const p of points) p.jump.hidden = !!d && p.sec > d;
+  for (const p of points) p.jump.hidden = !!d && p.sec >= d;
   applySeek();
   sync();
   updatePosition();
@@ -869,7 +915,7 @@ function bind() {
   $("btn-next-ep").onclick = $("more-next").onclick = () => step(1);
   $("btn-rewind").onclick = () => skip(-15);
   $("btn-forward").onclick = () => skip(15);
-  $("btn-play").onclick = () => audio.paused ? play() : pause();
+  $("btn-play").onclick = () => audio.paused && !seeking?.play ? play() : pause();
   audio.onloadedmetadata = audio.ondurationchange = mediaReady;
   audio.onplay = audio.onpause = audio.onended = playback;
   audio.onplaying = watchCue;
