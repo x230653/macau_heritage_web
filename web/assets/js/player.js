@@ -1,11 +1,9 @@
-// Single-page static player. Only media time drives cues and points of interest.
+import { mission, printFor, offers, shortQuotes } from "./places.js";
+
 const $ = id => document.getElementById(id);
 const audio = $("audio-player");
 const slider = $("progress-slider");
-const reader = $("reader");
-const transcript = $("transcript");
 const app = $("app-main");
-const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const session = navigator.mediaSession;
 const finite = Number.isFinite;
 const list = value => Array.isArray(value) ? value.filter(Boolean) : [];
@@ -18,8 +16,6 @@ const clamp = (n, max) => Math.min(Math.max(n, 0), max);
 const rateOptions = [1, 1.25, 1.5];
 let catalog, episode, panel = null, events = [], ordered = [], rate = 1;
 let originPoint = null, nearest = false, geoRequest = 0;
-let points = [], activePoi = null, defaultStub = "", promoLabel = "";
-let cues = [], activeCue = -1, anchorIndex = 0;
 let seeking = null, blobUrl = "", blobRequest = null, generation = 0, scrubbing = null;
 let playAttempt = 0;
 
@@ -51,6 +47,7 @@ function link(parent, text, url, cls) {
   a.target = "_blank";
   a.rel = "noopener noreferrer";
   parent.append(a);
+  return a;
 }
 
 function duration() {
@@ -80,11 +77,12 @@ function walk(ep) {
 function showEpisodes() {
   ordered = [...catalog.episodes];
   if (nearest) ordered.sort((a, b) => distance(a) - distance(b));
-  $("count").textContent = "選集 · 共 " + ordered.length + " 集";
+  if (panel === "chooser") $("sheet-name").textContent = "選集 · 共 " + ordered.length + " 集";
   $("nearest").setAttribute("aria-pressed", nearest);
   $("route").setAttribute("aria-pressed", !nearest);
   $("play-nearest").hidden = !nearest || !finite(distance(ordered[0]));
   $("walk").textContent = walk(episode);
+  $("walk-time").hidden = !$("walk").textContent;
   $("episode-selector").replaceChildren(...ordered.map(ep => {
     const item = button("", () => choose(ep), "episode");
     const names = node("span", "", ep.zh);
@@ -142,7 +140,7 @@ function initChooser() {
     $("presets").append(button(loc.label, () => {
       sortFrom({ ...loc, sim: true }, "模擬定位 · " + loc.label);
       $("simulator").open = false;
-      $("chooser").querySelector(".scroll").scrollTop = 0;
+      sheetScroll.scrollTop = 0;
     }));
   }
   $("simulator").hidden = !$("presets").childElementCount;
@@ -150,61 +148,7 @@ function initChooser() {
   link($("source"), label(catalog.site?.source_name, "景點資料來源"), https(catalog.site?.source_url));
 }
 
-function setPanel(name) {
-  const old = panel;
-  panel = name;
-  stopMotion();
-  for (const id of ["drawer", "chooser"]) {
-    const open = id === name;
-    $(id).toggleAttribute("inert", !open);
-    $(id).classList.toggle("open", open);
-    $(id === "drawer" ? "stub" : "sign").setAttribute("aria-expanded", open);
-  }
-  $("handle").setAttribute("aria-expanded", name === "drawer");
-  $("drawer").dataset.state = name === "drawer" ? "EXPANDED" : "COLLAPSED";
-  $("reading").toggleAttribute("inert", !!name);
-  $("stub").toggleAttribute("inert", !!name);
-  $("sign").toggleAttribute("inert", !!name && app.classList.contains("short"));
-  $("return").hidden = !!name || mode !== "USER_BROWSING";
-  if (name === "drawer") {
-    const body = $("drawer-body");
-    body.scrollTop = activePoi ? activePoi.el.offsetTop - body.offsetTop : 0;
-    $("handle").focus({ preventScroll: true });
-  } else if (name === "chooser") {
-    showEpisodes();
-    $("chooser").querySelector(".scroll").scrollTop = 0;
-    $("close").focus({ preventScroll: true });
-  } else if (old) {
-    $(old === "drawer" ? "stub" : "sign").focus({ preventScroll: true });
-    syncCue(audio.currentTime, true);
-    watchCue();
-  }
-  idle();
-}
-
-// Only the handle and stub capture a vertical gesture. The ticket body scrolls freely.
-function bindHandle(el, opening) {
-  let start, suppress = false;
-  const toggle = () => setPanel(opening ? "drawer" : null);
-  el.onclick = e => { if (!suppress || !e.detail) toggle(); };
-  el.onpointerdown = e => {
-    if (!e.isPrimary || e.button !== 0) return;
-    suppress = false;
-    start = e;
-    el.setPointerCapture(e.pointerId);
-  };
-  el.onpointercancel = () => { start = null; };
-  el.onpointerup = e => {
-    if (start?.pointerId !== e.pointerId) return;
-    const dx = Math.abs(e.clientX - start.clientX);
-    const dy = (e.clientY - start.clientY) * (opening ? -1 : 1);
-    start = null;
-    suppress = Math.max(dx, Math.abs(dy)) > 6;
-    if (dy >= 32 && dy > dx * 1.5) toggle();
-  };
-}
-
-function mapAction(foot, card) {
+function mapAction(foot, card, short = false) {
   const maps = raw => {
     const url = https(raw);
     if (url && ((["www.google.com", "google.com"].includes(url.hostname) && /^\/maps(?:\/|$)/.test(url.pathname)) ||
@@ -213,84 +157,11 @@ function mapAction(foot, card) {
   const title = clean(card.title);
   const same = title && title === clean(episode.location?.name);
   const direct = maps(card.cta_url) || (same && maps(episode.location.maps_url));
-  if (direct) link(foot, "Google Maps 導航 ↗", direct, "map");
-  else if (title) link(foot, "在 Google Maps 搜尋 ↗",
-    new URL("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("澳門 " + title)), "map");
-}
-
-function ticket(card, index) {
-  const offer = card.type === "offer";
-  const el = node("article", offer ? "ticket offer" : "ticket");
-  const body = node("div", "ticket-body");
-  const head = node("div", "ticket-head");
-  const foot = node("div", "ticket-foot");
-  const serial = pad(index + 1);
-  const title = label(card.title, offer ? "商戶優惠" : "景點 " + (index + 1));
-  if (offer) {
-    head.append(node("span", "seal", "商戶優惠"), node("span", "", join(card.sponsor_label, card.badge)));
-    const code = clean(card.promo_code);
-    if (code) {
-      const copy = button("複製優惠碼", async () => {
-        try {
-          await navigator.clipboard.writeText(code);
-          copy.textContent = "已複製 ✓";
-        } catch { copy.textContent = "請手動選取優惠碼"; }
-      });
-      foot.append(node("code", "", code), copy);
-    }
-    link(foot, label(card.cta_label, "查看優惠") + " ↗", https(card.cta_url));
-  } else {
-    head.append(node("span", "serial", join(episode.number, serial, card.badge)), node("span", "current", "講到這裡"));
-    mapAction(foot, card);
-    const sec = card.trigger_sec;
-    const jump = button("從 " + clock(sec) + " 播放", () => seekToPosition(sec, true));
-    if (finite(sec) && sec >= 0) foot.append(jump);
-    points.push({ el, title, sec, jump, serial });
-  }
-  body.append(head, node("h3", "", title), node("p", "", card.subtitle), node("p", "small", card.meta));
-  el.append(body, foot);
-  return el;
-}
-
-function promotions(cards) {
-  const partner = c => c.type === "offer" || c.type === "ad";
-  const local = cards.filter(partner);
-  const global = list(catalog.ads).filter(c => partner(c) && !local.some(l => l.id && l.id === c.id));
-  const matched = global.filter(c => list(c.zones).includes(label(episode.ad_zone, "central")));
-  const pool = local.concat(matched.length ? matched : global.map(c => ({ ...c, sponsor_label: "精選合作" })));
-  pool.sort((a,b) => Number(a.type === "ad") - Number(b.type === "ad"));
-  $("partners").hidden = !pool.length;
-  $("btn-rotate-ad").hidden = pool.length < 2;
-  if (!pool.length) return "";
-  let index = 0;
-  const display = () => {
-    const c = pool[index];
-    if (c.type === "offer") {
-      $("partner-title").textContent = "商戶優惠";
-      $("promotion").replaceChildren(ticket(c, index));
-    } else {
-      $("partner-title").textContent = "廣告";
-      const ad = node("article", "advert");
-      ad.append(node("p", "small", join(c.sponsor_label, c.badge)), node("h4", "", c.title), node("p", "", c.subtitle));
-      link(ad, label(c.cta_label, "查看詳情") + " ↗", https(c.cta_url));
-      $("promotion").replaceChildren(ad);
-    }
-  };
-  $("btn-rotate-ad").onclick = () => { index = (index + 1) % pool.length; display(); };
-  display();
-  return pool[0].type === "offer" ? (matched.length ? "周邊優惠" : "精選合作") : "廣告";
-}
-
-function showTickets() {
-  points = [];
-  activePoi = null;
-  const cards = list(episode.cards);
-  const places = cards.filter(c => c.type === "poi" || !clean(c.type));
-  $("cards-list").replaceChildren(...places.map(ticket));
-  promoLabel = promotions(cards);
-  showEvents();
-  $("stamp").textContent = "";
-  $("stub").classList.remove("flash");
+  if (!direct && !title) return;
+  const url = direct || new URL("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("澳門 " + title));
+  const action = direct ? "Google 地圖導航 ↗" : "在 Google 地圖搜尋 ↗";
+  const a = link(foot, short ? "地圖 ↗" : action, url, short ? "mini-map" : "map");
+  a.setAttribute("aria-label", join(title, action));
 }
 
 function showEvents() {
@@ -303,251 +174,256 @@ function showEvents() {
     link(item, "活動詳情 ↗", https(e.url));
     return item;
   }));
-  defaultStub = points.length ? "本集景點 · " + points.length + " 處" : related.length ? "本區活動" : promoLabel;
-  $("stub").hidden = !defaultStub;
-  $("drawer-title").textContent = defaultStub;
-  if (!activePoi) $("poi-label").textContent = defaultStub;
 }
 
-function syncPoi(t, natural) {
+const sheetScroll = $("sheet").querySelector(".scroll");
+const stamps = new Set();
+const claimed = new Set();
+let points = [], activePoi = null, opener = null;
+
+function setPanel(name, trigger, title, content) {
+  const open = !!name;
+  if (opener) opener.setAttribute("aria-expanded", "false");
+  panel = name;
+  $("overlay").toggleAttribute("inert", !open);
+  $("overlay").classList.toggle("open", open);
+  $("cover").toggleAttribute("inert", open);
+  $("banner").toggleAttribute("inert", open);
+  if (!open) {
+    opener?.focus({preventScroll: true});
+    opener = null;
+    return;
+  }
+  opener = trigger;
+  opener.setAttribute("aria-expanded", "true");
+  $("sheet-name").textContent = title;
+  $("chooser").hidden = name !== "chooser";
+  $("sheet-body").replaceChildren(...(content ? [content] : []));
+  if (name === "chooser") showEpisodes();
+  sheetScroll.scrollTop = 0;
+  $("handle").focus({preventScroll: true});
+}
+
+// Keep swipe and tap mutually exclusive. Scrolling elsewhere never changes episodes.
+function gesture(el, horizontal, tap, swipe) {
+  let start, suppress = false;
+  el.onclick = e => { if (!suppress || !e.detail) tap(); };
+  el.onpointerdown = e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    suppress = false;
+    start = e;
+    el.setPointerCapture(e.pointerId);
+  };
+  el.onpointercancel = () => { start = null; };
+  el.onpointerup = e => {
+    if (start?.pointerId !== e.pointerId) return;
+    const dx = e.clientX - start.clientX, dy = e.clientY - start.clientY;
+    start = null;
+    suppress = Math.max(Math.abs(dx), Math.abs(dy)) > 8;
+    if (horizontal && Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)*1.5) swipe(dx < 0 ? 1 : -1);
+    if (!horizontal && dy >= 32 && dy > Math.abs(dx)*1.5) swipe();
+  };
+}
+
+function openText() {
+  const body = node("article", "text");
+  const rows = list(episode.transcript).filter(c => clean(c.text) && finite(c.start_sec) &&
+    c.start_sec >= 0 && c.start_sec < (duration() || Infinity)).sort((a,b) => a.start_sec - b.start_sec);
+  body.append(node("h3", "", episode.title));
+  if (!rows.length) body.append(node("p", "", label(episode.summary, episode.highlight_quote, "本集暫無文稿。")));
+  for (const row of rows) {
+    const cue = button("", () => {
+      setPanel(null);
+      seekToPosition(row.start_sec, true);
+    }, "cue");
+    const name = label(row.speaker_name, catalog.hosts?.[row.speaker]?.name, "旁白");
+    cue.append(node("span", "small", join(clock(row.start_sec), name)), node("span", "", row.text));
+    body.append(cue);
+  }
+  setPanel("text", $("manuscript"), rows.length ? "本集文稿 · 點段落跳聽" : "本集導讀", body);
+}
+
+function stampKey(card) {
+  return "macau.walk.v1:" + episode.id + ":" + label(card.id, card.title);
+}
+
+function hasStamp(key) {
+  try { return stamps.has(key) || localStorage.getItem(key) === "1"; }
+  catch { return stamps.has(key); }
+}
+
+function mark(point) {
+  point.seal.hidden = false;
+  point.details.setAttribute("aria-label", point.title + "，已集章，查看票券詳情");
+}
+
+function openTicket(point, trigger) {
+  const { card, title, key, index } = point;
+  const ticket = node("article", "ticket");
+  const art = printFor(card.id);
+  if (art) ticket.append(art);
+  const body = node("div", "ticket-body");
+  body.append(node("div", "serial", join(episode.number, "Nº " + pad(index+1), card.badge)),
+    node("h3", "", title), node("p", "", card.subtitle), node("p", "small", card.meta));
+  const task = node("section", "task");
+  task.append(node("strong", "", "現場探索任務"), node("p", "", mission(card.id)));
+  const result = node("p", "small");
+  result.setAttribute("role", "status");
+  const check = button("現場打卡蓋章", () => {
+    stamps.add(key);
+    try { localStorage.setItem(key, "1"); }
+    catch { result.textContent = "此瀏覽器無法儲存，印章只保留至本頁關閉或重整。"; }
+    mark(point);
+    complete();
+  }, "stamp-button");
+  function complete() {
+    check.textContent = "✓ 已集章";
+    check.disabled = true;
+  }
+  if (hasStamp(key)) complete();
+  task.append(check, result);
+  body.append(task);
+  const foot = node("div", "ticket-foot");
+  mapAction(foot, card);
+  if (validTime(point)) foot.append(button("從 " + clock(point.sec) + " 播放", () => {
+    setPanel(null);
+    seekToPosition(point.sec, true);
+  }));
+  ticket.append(body, foot);
+  setPanel("ticket", trigger, "文化通行證", ticket);
+}
+
+function promotions(cards) {
+  const partner = c => c.type === "offer" || c.type === "ad";
+  const local = cards.filter(partner);
+  const global = list(catalog.ads).filter(c => partner(c) && !local.some(l => l.id && l.id === c.id));
+  const matched = global.filter(c => list(c.zones).includes(label(episode.ad_zone, "central")));
+  const pool = local.concat(matched.length ? matched : global.map(c => ({ ...c, sponsor_label: "精選合作" })));
+  pool.sort((a,b) => Number(a.type === "ad") - Number(b.type === "ad"));
+  const banner = $("banner");
+  banner.hidden = !pool.length;
+  if (!pool.length) return;
+  const first = pool[0];
+  const offer = first.type === "offer";
+  const [summary, image] = offers[first.id] || [label(first.title, first.badge, "商圈資訊"), "tile"];
+  $("thumb").src = "./assets/images/" + image + ".svg";
+  $("sponsor").textContent = offer ? "贊助優惠 · 示範" : "廣告";
+  $("deal").textContent = summary;
+  $("claim").textContent = offer ? "領券" : "查看";
+  banner.onclick = () => openPromotion(pool, 0);
+}
+
+function openPromotion(pool, i) {
+  const c = pool[i];
+  const offer = c.type === "offer";
+  const body = node("div");
+  const el = node("article", offer ? "ticket offer" : "advert");
+  const info = node("div", "ticket-body");
+  info.append(node("div", "small", join(c.sponsor_label, c.badge)), node("h3", "", c.title), node("p", "", c.subtitle));
+  const foot = node("div", "ticket-foot");
+  if (offer) {
+    info.append(node("p", "small", "僅供體驗領券流程，不能兌換。"));
+    const code = clean(c.promo_code);
+    const key = label(c.id, c.title);
+    const status = node("strong");
+    status.setAttribute("role","status");
+    const redeem = button("模擬領券", () => {
+      claimed.add(key);
+      reveal();
+    }, "redeem");
+    function reveal() {
+      redeem.hidden = true;
+      status.textContent = "已模擬領取";
+      if (!code) return;
+      const copy = button("複製優惠碼", async () => {
+        try { await navigator.clipboard.writeText(code); copy.textContent = "已複製 ✓"; }
+        catch { copy.textContent = "請長按優惠碼複製"; }
+      });
+      const voucher = node("div", "voucher");
+      voucher.append(node("code", "", code), copy);
+      foot.append(voucher);
+    }
+    foot.append(redeem, status);
+    if (claimed.has(key)) reveal();
+  }
+  link(foot, label(c.cta_label, "查看詳情") + " ↗", https(c.cta_url));
+  el.append(info, foot);
+  body.append(el);
+  if (pool.length > 1) body.append(button("換一則 →", () => openPromotion(pool, (i+1) % pool.length)));
+  setPanel("promotion", $("banner"), offer ? "贊助優惠 · 示範券" : "廣告", body);
+}
+
+function validTime(p) {
+  return finite(p.sec) && p.sec >= 0 && p.sec < (duration() || Infinity);
+}
+
+function station(card, index) {
+  const title = label(card.title, "景點 " + (index + 1));
+  const el = node("li");
+  const jump = button("", () => seekToPosition(card.trigger_sec, true), "jump");
+  const seal = node("span", "seal", "印");
+  seal.hidden = true;
+  const state = node("span", "state");
+  jump.append(node("span", "serial", pad(index+1)), node("span", "place", title), seal, state);
+  const details = button("", () => openTicket(point, details), "details");
+  details.setAttribute("aria-label", title + "，查看票券詳情");
+  details.setAttribute("aria-controls", "sheet");
+  details.setAttribute("aria-expanded", "false");
+  details.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ticket-icon"/></svg>';
+  const point = { el, title, card, index, jump, details, state, seal, key: stampKey(card), sec: card.trigger_sec };
+  if (hasStamp(point.key)) mark(point);
+  el.append(jump, details);
+  mapAction(el, card, true);
+  return point;
+}
+
+function showRoute() {
+  const cards = list(episode.cards);
+  points = cards.filter(c => c.type === "poi" || !clean(c.type)).map(station);
+  $("stops").replaceChildren(...points.map(p => p.el));
+  const [lead, ...rest] = episode.title.split("：");
+  $("title").replaceChildren(lead);
+  if (rest.length) $("title").append(node("span", "", "：" + rest.join("：")));
+  $("quote").textContent = label(episode.highlight_quote, episode.summary, list(episode.topics).map(clean).join(" · "));
+  $("short-quote").textContent = shortQuotes[episode.id] || "";
+  $("cover").classList.toggle("has-short", !!$("short-quote").textContent);
+  $("cover").scrollTop = 0;
+  $("cover").classList.toggle("four", points.length > 3);
+  promotions(cards);
+  showEvents();
+  activePoi = null;
+  $("prints").replaceChildren();
+  $("art").hidden = !points.length;
+  syncPoi(0);
+}
+
+function syncPoi(t) {
+  // WebKit and Chromium may round a seek a microsecond below the chapter boundary.
   let current = null;
   for (const p of points) {
-    if (finite(p.sec) && p.sec >= 0 && !p.jump.hidden && p.sec <= t && (!current || p.sec > current.sec)) current = p;
+    if (validTime(p) && Math.round(p.sec*1000) <= Math.round(t*1000) &&
+        (!current || p.sec > current.sec)) current = p;
   }
-  if (current === activePoi) return;
-  activePoi?.el.removeAttribute("aria-current");
-  activePoi = current;
-  current?.el.setAttribute("aria-current", "true");
-  $("stamp").textContent = current ? current.serial + "  講到這裡" : "";
-  $("poi-label").textContent = current ? current.title : defaultStub;
-  if (natural && current && !panel) $("stub").classList.add("flash");
-}
-
-// Transcript scroll state. Keep the reader's physical anchor when line heights change.
-let mode = null, motion = null, idleTimer, contact = null, readingAnchor = null;
-let keyboard = false, heldKey = false;
-const pointers = new Set();
-const suspended = () => panel || document.hidden;
-const browsing = () => mode === "USER_BROWSING";
-
-function stopMotion() {
-  if (!motion) return;
-  const y = transcript.getBoundingClientRect().top;
-  motion.cancel();
-  motion = null;
-  reader.scrollTop += transcript.getBoundingClientRect().top - y;
-}
-
-function positionCue(animate) {
-  if (mode !== "AUTO_FOLLOW" || suspended() || contact) return;
-  stopMotion();
-  const el = cues[anchorIndex].el;
-  const h = reader.clientHeight;
-  const top = el.getBoundingClientRect().top - reader.getBoundingClientRect().top;
-  const middle = top + el.offsetHeight / 2;
-  if (el.offsetHeight <= h && middle >= h * .4 && middle <= h * .56) return;
-  const previous = reader.scrollTop;
-  reader.scrollTop += el.offsetHeight > h ? top : middle - h * .48;
-  const dy = reader.scrollTop - previous;
-  if (animate && dy && Math.abs(dy) < h && !reduced.matches && transcript.animate) {
-    motion = transcript.animate([{ transform: "translateY(" + dy + "px)" }, { transform: "none" }],
-      { duration: 280, easing: "cubic-bezier(.22,1,.36,1)" });
-    motion.onfinish = () => { motion = null; };
+  const point = current || points[0];
+  if (!point) return;
+  if (point !== activePoi) {
+    activePoi?.el.removeAttribute("aria-current");
+    if (activePoi) activePoi.state.textContent = "";
+    activePoi = point;
+    point.el.setAttribute("aria-current", "step");
+    const art = $("art");
+    const print = printFor(point.card.id);
+    const stack = $("prints");
+    for (const layer of stack.children) layer.classList.add("outgoing");
+    if (print) {
+      stack.append(print);
+      while (stack.childElementCount > 2) stack.firstChild.remove();
+    } else stack.replaceChildren(node("span", "placeholder", point.title));
+    art.setAttribute("aria-label", point.title + "，票券詳情與探索任務");
+    art.onclick = () => openTicket(point, art);
   }
-}
-
-function syncCue(t, instant = false) {
-  if (!mode || suspended()) return;
-  let lo = 0, hi = cues.length;
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (cues[mid].start_sec <= t) lo = mid + 1;
-    else hi = mid;
-  }
-  const i = lo > 0 && t < cues[lo - 1].end_sec ? lo - 1 : -1;
-  const next = Math.max(0, lo - 1);
-  if (activeCue === i && next === anchorIndex && !instant) return;
-  const old = anchorIndex;
-  stopMotion();
-  const y = cues[old].el.getBoundingClientRect().top;
-  cues[activeCue]?.el.removeAttribute("aria-current");
-  for (const j of [old - 1, old + 1]) cues[j]?.el.classList.remove("near");
-  activeCue = i;
-  anchorIndex = next;
-  if (i >= 0) {
-    cues[i].el.setAttribute("aria-current", "true");
-    for (const j of [i - 1, i + 1]) cues[j]?.el.classList.add("near");
-  }
-  if (browsing()) return;
-  reader.scrollTop += cues[old].el.getBoundingClientRect().top - y;
-  if (i >= 0 || instant || next !== old) positionCue(!instant && Math.abs(next - old) <= 1);
-}
-
-function follow() {
-  clearTimeout(idleTimer);
-  if (!mode) return;
-  readingAnchor = null;
-  mode = "AUTO_FOLLOW";
-  reader.dataset.mode = mode;
-  reader.classList.remove("browsing");
-  $("return").hidden = true;
-  syncCue(audio.currentTime, true);
-}
-
-function busy() {
-  return suspended() || pointers.size || heldKey || scrubbing ||
-    window.getSelection()?.isCollapsed === false || (keyboard && $("reading").contains(document.activeElement) && document.activeElement !== reader);
-}
-
-function idle(delay = 6000) {
-  clearTimeout(idleTimer);
-  if (!browsing() || busy()) return;
-  idleTimer = setTimeout(() => {
-    if (browsing() && !busy()) follow();
-  }, delay);
-}
-
-function rememberReadingPosition(y) {
-  const bounds = reader.getBoundingClientRect();
-  const target = y ?? bounds.top + bounds.height * .48;
-  const el = cues.find(c => c.el.getBoundingClientRect().bottom >= target)?.el || cues[cues.length - 1].el;
-  readingAnchor = { el, offset: el.getBoundingClientRect().top - bounds.top };
-}
-
-function restoreReadingPosition() {
-  if (!readingAnchor) return;
-  const { el, offset } = readingAnchor;
-  reader.scrollTop += el.getBoundingClientRect().top - reader.getBoundingClientRect().top - offset;
-}
-
-function browse(y) {
-  if (!mode || suspended()) return;
-  stopMotion();
-  if (!browsing()) {
-    rememberReadingPosition(y);
-    mode = "USER_BROWSING";
-    reader.dataset.mode = mode;
-    reader.classList.add("browsing");
-    $("return").hidden = false;
-    restoreReadingPosition();
-  }
-  idle();
-}
-
-function initReading() {
-  $("return").onclick = follow;
-  reader.addEventListener("wheel", e => { if (e.deltaY && !e.ctrlKey) browse(e.clientY); }, { passive: true });
-  reader.onscroll = () => {
-    if (browsing() && !suspended()) {
-      rememberReadingPosition();
-      idle("onscrollend" in reader ? 6000 : 6150);
-    }
-  };
-  reader.addEventListener("scrollend", () => idle());
-  reader.onpointerdown = e => {
-    if (!mode || !e.isPrimary) return;
-    stopMotion();
-    contact = e;
-    if (e.clientX >= reader.getBoundingClientRect().left + reader.clientWidth) browse(e.clientY);
-  };
-  const moved = point => {
-    if (!contact) return;
-    const dy = Math.abs(point.clientY - contact.clientY);
-    if (dy > 4 && dy > Math.abs(point.clientX - contact.clientX)) browse(contact.clientY);
-  };
-  reader.addEventListener("pointermove", moved);
-  reader.addEventListener("touchmove", e => moved(e.touches[0]), { passive: true });
-  document.addEventListener("pointerdown", e => {
-    keyboard = false;
-    pointers.add(e.pointerId);
-    clearTimeout(idleTimer);
-  }, true);
-  const release = e => {
-    pointers.delete(e.pointerId);
-    if (contact?.pointerId === e.pointerId) {
-      if (e.type === "pointercancel" && e.pointerType === "touch") browse(contact.clientY);
-      contact = null;
-      if (!browsing()) positionCue(false);
-    }
-    idle();
-  };
-  document.addEventListener("pointerup", release);
-  document.addEventListener("pointercancel", release);
-  // Native touch scrolling cancels pointer capture before the finger is lifted.
-  document.addEventListener("touchstart", () => { pointers.add("touch"); idle(); }, { passive: true });
-  const touchEnd = e => { if (!e.touches.length) pointers.delete("touch"); idle(); };
-  document.addEventListener("touchend", touchEnd);
-  document.addEventListener("touchcancel", touchEnd);
-  document.addEventListener("selectionchange", () => idle());
-  document.addEventListener("focusin", e => {
-    if (keyboard && e.target.closest(".cue")) browse();
-    idle();
-  });
-  document.addEventListener("keydown", e => {
-    keyboard = heldKey = true;
-    clearTimeout(idleTimer);
-    if (e.key === "Escape" && panel) setPanel(null);
-    if (reader.contains(e.target) && /^(Arrow|Page|Home|End)/.test(e.key)) browse();
-  });
-  document.addEventListener("keyup", () => { heldKey = false; idle(); });
-  window.addEventListener("blur", () => {
-    contact = null;
-    heldKey = false;
-    pointers.clear();
-    cancelDrag();
-    idle();
-  });
-}
-
-function showReading() {
-  readingAnchor = null;
-  const d = duration() || Infinity;
-  const rows = list(episode.transcript).filter(c => clean(c.text) && finite(c.start_sec) && finite(c.end_sec) &&
-    c.start_sec >= 0 && c.start_sec < d && c.end_sec > c.start_sec).sort((a,b) => a.start_sec - b.start_sec);
-  cues = [];
-  let end = 0;
-  transcript.replaceChildren();
-  for (const row of rows) {
-    if (row.start_sec < end) continue;
-    end = Math.min(row.end_sec, d);
-    const key = row.speaker;
-    const known = key === "host_a" || key === "host_b";
-    const name = known ? label(catalog.hosts?.[key]?.name, key === "host_a" ? "主持 A" : "主持 B") : "旁白";
-    const el = button("", () => seekToPosition(row.start_sec), "cue");
-    el.append(node("span", "speaker " + (known ? key : ""), name), node("span", "sentence", row.text));
-    const item = node("li");
-    item.append(el);
-    transcript.append(item);
-    cues.push({ start_sec: row.start_sec, end_sec: end, el });
-  }
-  mode = cues.length ? "AUTO_FOLLOW" : null;
-  reader.dataset.mode = mode || "GUIDE";
-  activeCue = -1;
-  anchorIndex = 0;
-  reader.classList.remove("browsing");
-  reader.setAttribute("aria-label", mode ? "同步字幕，點句跳播" : "本集導讀");
-  transcript.hidden = !mode;
-  $("return").hidden = true;
-  $("guide").hidden = !!mode;
-  $("title").textContent = episode.title;
-  $("summary").textContent = label(episode.summary, list(episode.topics).map(clean).filter(Boolean).join(" · "));
-  $("quote").textContent = clean(episode.highlight_quote);
-  reader.scrollTop = 0;
-}
-
-function layout() {
-  if (!episode) return;
-  const em = parseFloat(getComputedStyle(app).fontSize);
-  app.classList.toggle("enlarged", em > 19);
-  reader.classList.toggle("large", em > 16 || window.visualViewport?.scale > 1);
-  const h = $("stage").clientHeight;
-  app.classList.toggle("short", h < 320);
-  $("sign").toggleAttribute("inert", !!panel && h < 320);
-  app.classList.remove("compact");
-  app.classList.toggle("compact", reader.clientHeight < 160);
-  transcript.style.setProperty("--edge", Math.ceil(reader.clientHeight * .55) + "px");
-  restoreReadingPosition();
-  positionCue(false);
+  const status = current ? "講到這裡" : "首站預告";
+  if (point.state.textContent !== status) point.state.textContent = status;
 }
 
 // Transport, native playback and lock-screen state.
@@ -570,12 +446,11 @@ function updatePosition() {
   } catch { /* Some lock screens only support transport actions. */ }
 }
 
-function sync(natural = false) {
+function sync() {
   if (!episode || seeking || audio.seeking) return;
   const t = audio.currentTime;
   if (!scrubbing) progress(t);
-  syncCue(t);
-  syncPoi(t, natural && !audio.paused && !document.hidden);
+  syncPoi(t);
 }
 
 function playback() {
@@ -590,16 +465,6 @@ function playback() {
     if (session) session.playbackState = audio.ended ? "none" : playing ? "playing" : "paused";
   } catch { /* Local controls remain authoritative. */ }
   updatePosition();
-}
-
-// timeupdate can be several words apart. Only check the current cue boundaries
-// between events, never assign a synthetic time or advance a buffering track.
-let frame = 0;
-function watchCue() {
-  cancelAnimationFrame(frame);
-  if (!mode || suspended() || audio.paused || audio.ended) return;
-  if (!seeking && !audio.seeking) syncCue(audio.currentTime);
-  frame = requestAnimationFrame(watchCue);
 }
 
 function play() {
@@ -763,7 +628,19 @@ function seekToPosition(seconds, startPlaying = false) {
   for (let i = 0; i < audio.seekable.length; i++) {
     if (audio.seekable.start(i) <= target && audio.seekable.end(i) >= target) inRange = true;
   }
-  if (!inRange && !blobUrl) return seekWithBlob(request);
+  // On the first touch Safari may still be withholding metadata. Keep the
+  // user gesture for play() and let loadedmetadata apply the pending target.
+  if (!audio.readyState && !audio.error) {
+    if (resume) play();
+    else audio.load();
+    return;
+  }
+  if (!inRange && !blobUrl) {
+    // Start the inline element in the tap handler. The fallback immediately
+    // pauses it before fetching, so the old chapter isn't heard.
+    if (resume && audio.paused && !audio.error) play();
+    return seekWithBlob(request);
+  }
   applySeek();
   if (resume && audio.paused && seeking === request && !request.waiting) play();
 }
@@ -845,17 +722,14 @@ function choose(ep, autoplay = seeking?.play ?? !audio.paused) {
     return;
   }
   ++playAttempt;
-  cancelAnimationFrame(frame);
   cancelDownload();
   clearSeek();
-  clearTimeout(idleTimer);
-  stopMotion();
-  contact = scrubbing = null;
+  scrubbing = null;
   audio.pause();
   if (blobUrl) URL.revokeObjectURL(blobUrl);
   blobUrl = "";
   episode = ep;
-  $("drawer-body").scrollTop = 0;
+  $("sheet-body").replaceChildren();
   $("audio-notice").textContent = "";
   $("language").textContent = label(ep.language, catalog.site?.language, "語音導覽");
   $("number").textContent = ep.number;
@@ -873,67 +747,51 @@ function choose(ep, autoplay = seeking?.play ?? !audio.paused) {
     }
   } catch { /* Missing lock-screen support must not interrupt episode setup. */ }
   showEpisodes();
-  showTickets();
-  showReading();
-  layout();
+  showRoute();
   mediaReady();
   playback();
   if (autoplay) play();
 }
 
 function mediaReady() {
-  const d = duration();
-  if (d && cues.some(c => c.start_sec >= d || c.end_sec > d)) showReading();
-  for (const p of points) p.jump.hidden = !!d && p.sec >= d;
+  for (const p of points) p.jump.disabled = !validTime(p);
   applySeek();
   sync();
   updatePosition();
 }
 
 function refresh() {
-  stopMotion();
   if (!document.hidden) {
     sync();
-    syncCue(audio.currentTime, true);
     playback();
   }
-  watchCue();
-  idle();
 }
 
 function bind() {
   initChooser();
-  initReading();
   initProgress();
   lockScreen();
-  bindHandle($("stub"), true);
-  bindHandle($("handle"), false);
-  $("stub").onanimationend = () => $("stub").classList.remove("flash");
-  $("sign").onclick = () => setPanel(panel === "chooser" ? null : "chooser");
-  $("close").onclick = () => setPanel(null);
+  const close = () => setPanel(null);
+  gesture($("sign"), true, () => setPanel("chooser", $("sign"), "選集"), step);
+  gesture($("handle"), false, close, close);
+  $("overlay").onclick = e => { if (e.target === $("overlay")) close(); };
+  document.addEventListener("keydown", e => { if (panel && e.key === "Escape") close(); });
+  $("manuscript").onclick = openText;
   $("btn-speed").onclick = rateChange;
-  $("btn-next-ep").onclick = $("more-next").onclick = () => step(1);
+  $("btn-next-ep").onclick = () => step(1);
   $("btn-rewind").onclick = () => skip(-15);
   $("btn-forward").onclick = () => skip(15);
   $("btn-play").onclick = () => audio.paused && !seeking?.play ? play() : pause();
   audio.onloadedmetadata = audio.ondurationchange = mediaReady;
   audio.onplay = audio.onpause = audio.onended = playback;
-  audio.onplaying = watchCue;
   audio.onseeked = finishSeek;
-  audio.ontimeupdate = () => sync(true);
+  audio.ontimeupdate = sync;
   audio.onerror = sourceFailed;
   document.addEventListener("visibilitychange", refresh);
   window.addEventListener("pageshow", refresh);
-  window.addEventListener("resize", layout);
-  window.visualViewport?.addEventListener("resize", layout);
-  if (window.ResizeObserver) new ResizeObserver(layout).observe($("stage"));
 }
 
 async function init() {
-  // Reuse the inline tile ornament without requesting a domain-root favicon.
-  const mark = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 24 24" color="#1E4E79">' +
-    $("petal").outerHTML + $("flower").outerHTML + '</svg>';
-  $("site-icon").href = URL.createObjectURL(new Blob([mark], { type: "image/svg+xml" }));
   try {
     const response = await fetch("./data/episodes.json", { cache: "no-cache" });
     if (!response.ok) throw Error("catalog");
@@ -958,10 +816,7 @@ async function init() {
     const result = await fetch("./data/events.json", { cache: "no-cache" });
     if (result.ok) events = list((await result.json()).events);
   } catch { return; }
-  if (events.length) {
-    showEvents();
-    layout();
-  }
+  if (events.length) showEvents();
 }
 
 init();

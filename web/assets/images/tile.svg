@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="#fffdf6">
+  <rect x="1" y="1" width="34" height="34" rx="4" fill="#194d78"/>
+  <g id="leaf"><path d="M18 16C16 11 10 10 18 3Q26 9 18 16ZM11 11Q3 12 4 4Q12 3 11 11Z"/><circle cx="5" cy="18" r="1.2" fill="#edac51"/></g>
+  <use href="#leaf" transform="rotate(90 18 18)"/><use href="#leaf" transform="rotate(180 18 18)"/><use href="#leaf" transform="rotate(270 18 18)"/>
+  <circle cx="18" cy="18" r="2.4" fill="#edac51"/>
+</svg>

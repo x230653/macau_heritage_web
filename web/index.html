@@ -6,159 +6,71 @@
   <meta name="theme-color" content="#FAF7F2">
   <meta name="description" content="澳門世遺漫步 Podcast，跟阿欣與阿明聽普通話雙人導覽，探索澳門歷史城區。">
   <title>澳門世遺漫步 Podcast</title>
-  <link id="site-icon" rel="icon" type="image/svg+xml">
+  <link href="./assets/images/tile.svg" rel="icon" type="image/svg+xml">
   <link rel="stylesheet" href="./assets/css/style.css">
   <script type="module" src="./assets/js/player.js"></script>
 </head>
 <body>
   <svg width="0" height="0" class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <g id="petal"><path d="M0-1C-1-5-6-6 0-11C6-6 1-5 0-1Z"/></g>
-      <g id="flower" fill="currentColor">
-        <use href="#petal"/><use href="#petal" transform="rotate(90)"/><use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(270)"/>
-        <path d="M3 3l4 4M3-3l4-4M-3 3l-4 4M-3-3l-4-4" stroke="currentColor" stroke-width="1.6"/>
-      </g>
-      <g id="corner">
-        <path d="M1 20V1H20M5 13V5H13" fill="none" stroke="currentColor" stroke-width="2"/>
-        <use href="#flower" transform="translate(13 13) rotate(45) scale(.66)"/>
-      </g>
       <g id="chevron"><path d="M5 9l7 7 7-7"/></g>
+      <g id="ticket-icon"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4zM15 5v2m0 4v2m0 4v2"/></g>
       <g id="skip"><path d="M14 2v7L8 5z" fill="currentColor" stroke="none"/><path d="M12 5A14 14 0 1 1 4 14"/></g>
     </defs>
   </svg>
   <p id="status-panel" role="status">正在載入導覽…</p>
   <main id="app-main" hidden>
     <div id="stage">
-      <header>
+      <div id="cover">
         <div class="masthead">
-          <h1><svg viewBox="-12 -12 24 24" aria-hidden="true"><use href="#flower"/></svg>澳門世遺漫步 <i>Podcast</i></h1>
+          <h1><img src="./assets/images/tile.svg" alt="" width="21" height="21">澳門世遺漫步 <i>Podcast</i></h1>
+          <button id="manuscript" aria-controls="sheet" aria-expanded="false"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M9 12h6m-6 4h6"/></svg>文稿</span></button>
           <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16v-4a9 9 0 0 1 18 0v4M3 14q0-2 4-2h1v8H6q-3 0-3-3ZM21 14q0-2-4-2h-1v8h2q3 0 3-3Z"/></svg><span id="language"></span></span>
         </div>
-        <button id="sign" aria-controls="chooser" aria-expanded="false">
-          <svg class="corners" aria-hidden="true" width="100%" height="100%">
-            <use href="#corner"/><use href="#corner" x="-100%" transform="scale(-1 1)"/>
-            <use href="#corner" y="-100%" transform="scale(1 -1)"/><use href="#corner" x="-100%" y="-100%" transform="scale(-1)"/>
-          </svg>
+        <button id="sign" aria-controls="sheet" aria-expanded="false">
           <span id="number" class="serial"></span>
           <span class="names"><strong id="zh"></strong><span id="pt" lang="pt"></span></span>
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#chevron"/></svg>
         </button>
-      </header>
-      <div id="reading">
-        <div id="reader" tabindex="0" role="region" aria-label="本集導讀">
-          <article id="guide">
-            <!-- A single engraved harbour vignette for the series, independent of the selected stop. -->
-            <svg id="harbour" viewBox="0 0 440 184" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round">
-              <defs>
-                <pattern id="tiles" patternUnits="userSpaceOnUse" width="5" height="9" patternTransform="skewX(-14)">
-                  <path d="M1 0v9" stroke-width="1.8"/>
-                </pattern>
-                <pattern id="shade" patternUnits="userSpaceOnUse" width="4" height="5" patternTransform="rotate(32)">
-                  <path d="M1 0v5" stroke-width="1"/>
-                </pattern>
-                <g id="pine" class="paper">
-                  <path d="M0 26l-1-10-6-6 7 4 3-8 1 9 8-5-9 9-1 7Z" fill="currentColor"/>
-                  <path d="M-1 11c-4-1-6-5-1-7 0-4 8-6 9-1 5-1 9 4 6 6 8-1 10 6 6 7H7l-2-3-3 1m-2-3c-1-5-10-5-11 0-7-1-11 7-4 8h9l5-4"/>
-                  <path d="M-14 16l6-1m8-7 7-1m2 6 6-1" stroke-width="2"/>
-                </g>
-                <g id="wing" class="paper">
-                  <path d="M0 10c-30 4-60 3-77-9 3 8 7 12 12 15l-8 13 73-2Z"/>
-                  <path d="M0 14c-31 2-53 2-70-5M-65 16l65 3" stroke-width="2.4"/>
-                  <path d="M-65 17l-8 12 73-2v-8Z" fill="url(#tiles)"/>
-                  <path d="M-75 30l75-2m-69 6 69-2" stroke-width="2.5"/>
-                  <path d="M-64 34v29h64V32ZM-59 36v26m7-26v26m3-24h38v17h-38Z"/>
-                  <path d="M-47 40h34v13h-34Z" fill="url(#shade)"/>
-                </g>
-                <g id="bird"><path d="M0 0q6-1 10 5 2-6 9-8" stroke-width="2"/></g>
-              </defs>
-              <circle cx="161" cy="56" r="31" fill="var(--ochre)" stroke="none"/>
-              <g stroke-width="1.1">
-                <path d="M15 121l46-18 14 1 17-10 21 1 18-10 13 2 36-16 11 3 30-10 56 12 38-13 12 5 32-17 9 2 35-22m-99 61 54-26 10 1 22-12m-363 72 49-17 10 2 22-12 20 2 23-11m-52 26 47-12 6 2 26-12" opacity=".55"/>
-                <path d="M292 141l7-21 19-9 11-14 20-4 20-9 13 4 10 17 21 6 17 25" class="paper"/>
-                <path d="M310 128l10-10 6-2 13-16 18-5m-32 31 17-19 23-8m-25 17 8-5 26-8m10-6 11 16 10 2 12 15"/>
-              </g>
-              <path d="M43 70h33m-20-6h39m-6 6h36m-17-24h43m-18-6h26m9 17h28M284 45h27m-14-6h32m70 36h24m-35 6h17" class="paper"/>
-              <use href="#bird" x="216" y="28"/><use href="#bird" transform="translate(245 17) scale(.7)"/><use href="#bird" transform="translate(262 33) scale(.55)"/>
-              <g class="paper">
-                <path d="M340 92V77l9-10 10 10v11m-19-10 17-1m-13-2 5-5 6 5m-8 14v-7h4v6"/>
-                <path d="M358 87l4-42h12l5 40Zm1-43h18v4h-18zm3-3V31l6-6 6 6v10zm-2-10h16m-11 1v8m6-8v8m-3-7v5m-11 3h22m-21-4h20m-20 0v6m20-6v6m-10-18v-6"/>
-                <path d="M371 49l3 35h4l-5-35Z" fill="url(#shade)"/>
-                <path d="M367 55v4m1 9v4" stroke-width="3"/>
-                <path d="M331 93l31-10 20 1 3 4-23-1-32 11Z"/>
-              </g>
-              <use href="#pine" x="395" y="104"/><use href="#pine" x="321" y="96"/>
-              <use href="#pine" transform="translate(140 92) scale(1.4)"/><use href="#pine" x="121" y="115"/>
-              <g transform="translate(221 72)">
-                <use href="#wing"/><use href="#wing" transform="scale(-1 1)"/>
-                <path d="M-45 19q8-9 11-22 32 9 68 0 3 13 11 22Z" class="paper"/>
-                <path d="M-45 19q8-9 11-22 32 9 68 0 3 13 11 22Z" fill="url(#tiles)"/>
-                <path d="M-34 2q-15-3-19-19 10 15 33 11h40q22 4 33-11-4 16-19 19Z" class="paper" stroke-width="2.3"/>
-                <path d="M-32-6q-9-13 1-13 5 0 2 4t-3-1m1 4 11 5 7-8 6 5 7-8 7 8 6-5 7 8 11-5m1 6q9-13-1-13-5 0-2 4t3-1"/>
-                <path d="M-51 12q8 6 20 5h62q12 1 20-5l-9 11h-84Z" class="paper" stroke-width="2.5"/>
-                <path d="M-39 26h78v36h-78Z" class="paper"/>
-                <path d="M-37 27h74v7h-74Zm19 11h36v24h-36Z" fill="currentColor"/>
-                <path d="M-23 27h46v12h-46Zm-10 1v34h5V28Zm61 0v34h5V28Zm-52 10v24h4V38Zm44 0v24h4V38Z" class="paper"/>
-                <path d="M-25 23h50m-37 9h24" stroke-width="2"/>
-                <path d="M-10 42v19m20-19v19m-10-18v18" stroke="var(--stone)"/>
-                <path d="M-72 63h144l6 5H-78Zm43 0-9 14h76l-9-14Z" class="paper"/>
-                <path d="M-30 66h60m-62 4h64m-67 4h70"/>
-              </g>
-              <use href="#pine" transform="translate(298 98) scale(1.55)"/>
-              <use href="#pine" x="328" y="116"/><use href="#pine" x="374" y="112"/>
-              <path d="M16 142h143m-126 5h50m9 0h85m91-2h135m-54-5h83m-324-2h42m167-3h45"/>
-              <g transform="translate(67 140)" class="paper">
-                <path d="M-42-5q40 7 81-3L27 1h-56Z" fill="currentColor"/>
-                <path d="M0 0v-70m0 4q-13 9-31 11 13 19-3 44L0-7Zm6 5q8 8 22 10-10 18 2 36L6-10Z"/>
-                <path d="M-28-49l28-9m-25 17 25-7m-24 15 24-5m-26 15 26-3m-30 10 30 2m6-39 19 8M6-43l17 6M6-32l17 4M6-20h20"/>
-                <path d="M0-69l-16 2 16 3Z" stroke="var(--ochre-ink)" fill="var(--ochre)"/>
-              </g>
-              <path d="M8 153h29m9 1h23m12 1h56m-66 6h26m29 0h55m-16-7h46m-10 7h53m-21-6h53m-13 8h43m-13-11h70m-13 6h52m-78 7h21m-220 4h20m14 1h34m14-1h17m-29 7h26m26-6h30" stroke-width="1.25"/>
-            </svg>
-            <div class="rubric">本集導讀</div>
-            <h2 id="title"></h2>
-            <blockquote id="quote"></blockquote>
-            <p id="summary"></p>
-            <p id="walk" class="small"></p>
-          </article>
-          <ol id="transcript" hidden></ol>
-        </div>
-        <button id="return" hidden>回到當前句</button>
-      </div>
-      <button id="stub" aria-expanded="false" aria-controls="drawer">
-        <svg class="icon" viewBox="0 0 28 24" aria-hidden="true"><path d="M2 4h24v5a3 3 0 0 0 0 6v5H2v-5a3 3 0 0 0 0-6Z"/><path d="M18 5v2m0 4v2m0 4v2"/></svg>
-        <span id="stamp"></span><span id="poi-label" aria-live="polite"></span>
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#chevron"/></svg>
-      </button>
-      <section class="sheet" id="drawer" aria-label="景點票券與周邊資訊" inert>
-        <button id="handle" aria-expanded="false" aria-controls="drawer-body">
-          <span id="drawer-title"></span>
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#chevron"/></svg>
-        </button>
-        <div class="scroll" id="drawer-body" tabindex="0">
-          <div id="cards-list"></div>
-          <section id="events-section" hidden><h3>本區活動</h3><div id="events-list"></div></section>
-          <section id="partners" hidden>
-            <div class="row"><h3 id="partner-title"></h3><button id="btn-rotate-ad">換一則 ↻</button></div>
-            <div id="promotion"></div>
-          </section>
-        </div>
-      </section>
-      <section class="sheet" id="chooser" aria-label="選集" inert>
-        <div class="row">
-          <h2 id="count"></h2><button id="close">收合 ↑</button>
-        </div>
-        <div class="scroll">
-          <div class="row sort">
-            <button id="route">依路線</button><button id="nearest">智能最近</button><button id="locate">重新定位</button>
+        <article id="poster">
+          <button id="art" aria-controls="sheet" aria-expanded="false">
+            <span id="prints"></span>
+            <span class="caption"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ticket-icon"/></svg>票券詳情 · 探索任務</span>
+          </button>
+          <div class="byline">
+            <span>漫步電台導讀</span>
+            <span id="walk-time"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM5 13l2-5 5-2 3 5 4 1M12 7l-2 7 5 3 1 5M10 14l-2 4-4 4"/></svg><span id="walk"></span></span>
           </div>
-          <p class="small" id="geo" role="status"></p>
-          <button id="play-nearest" hidden>收聽最近</button>
-          <div id="episode-selector"></div>
-          <details id="simulator"><summary>模擬定位</summary><div id="presets"></div></details>
-          <button id="more-next">下一集</button>
-          <div id="source" class="small"></div>
-        </div>
-      </section>
+          <h2 id="title"></h2>
+          <blockquote id="quote"></blockquote>
+          <blockquote id="short-quote"></blockquote>
+        </article>
+        <ol id="stops" aria-label="沿途站點，點站名跳聽"></ol>
+      </div>
+      <button id="banner" aria-controls="sheet" aria-expanded="false" hidden>
+        <img width="36" height="36" alt="" id="thumb">
+        <span><small id="sponsor"></small><strong id="deal"></strong></span>
+        <b id="claim"></b>
+      </button>
+      <div id="overlay" inert>
+        <section id="sheet" aria-labelledby="sheet-name" role="dialog">
+          <button id="handle" aria-label="收起面板"><span id="sheet-name"></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+          <div class="scroll">
+            <div id="chooser" hidden>
+              <div class="row sort">
+                <button id="route">依路線</button><button id="nearest">智能最近</button><button id="locate">重新定位</button>
+              </div>
+              <p class="small" id="geo" role="status"></p>
+              <button id="play-nearest" hidden>收聽最近</button>
+              <div id="episode-selector"></div>
+              <details id="simulator"><summary>模擬定位</summary><div id="presets"></div></details>
+              <section id="events-section" hidden><h3>本集相關活動</h3><div id="events-list"></div></section>
+              <div id="source" class="small"></div>
+            </div>
+            <div id="sheet-body"></div>
+          </div>
+        </section>
+      </div>
     </div>
     <section id="controls" aria-label="播放控制">
       <audio id="audio-player" playsinline preload="metadata"></audio>
